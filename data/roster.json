@@ -1,0 +1,32 @@
+{
+ "note": "実在の人ではなく、状況を表す原型。weight は 3=壊れると直接困る、2=確かめる・支える、1=ときどき関わる（仮定）。applies は座る条件（OR の並び、中は AND。空なら常に座る）。stance: target=守る相手、reviewer=確かめる人、guard=悪用する人。",
+ "groups": {"A": "作る・直す人", "B": "確かめる人", "C": "守る人・攻める人", "D": "動かし続ける人", "E": "権利と決まりを見る人", "F": "AI と作る人", "G": "外から使う・見る人"},
+ "personas": [
+  {"id": "V01", "group": "A", "title": "半年後の自分（中身を忘れている）", "weight": 3, "asks": "なぜこう作ったか、どこを直せばよいか", "codes": ["D1", "D8", "D9", "D10", "D11", "D20"], "applies": [{"lifetime": ["maintained"]}]},
+  {"id": "V02", "group": "A", "title": "引き継ぐ開発者", "weight": 2, "asks": "初日に手元で動かせるか", "codes": ["D2", "D6", "D8", "D9", "D10", "D20"], "applies": [{"scale": ["small_team", "org"]}]},
+  {"id": "V03", "group": "A", "title": "計算・判定の担当", "weight": 3, "asks": "直したあとも答えは同じか", "codes": ["D1", "D3", "D9", "D19"], "applies": [{"decision": [true]}]},
+  {"id": "V04", "group": "A", "title": "画面の担当（フロントエンド）", "weight": 2, "asks": "表示が壊れたらどこで気づくか", "codes": ["D2", "D9", "D16", "D17", "D22"], "applies": [{"platform": ["web", "mobile"]}]},
+  {"id": "V05", "group": "A", "title": "サーバー側の担当（バックエンド）", "weight": 3, "asks": "失敗したとき何が残るか", "codes": ["D7", "D12", "D16", "D17", "D18"], "applies": [{"stores_data": ["server"]}, {"platform": ["server"]}]},
+  {"id": "V06", "group": "A", "title": "1人で全部やる個人開発者", "weight": 2, "asks": "限られた時間で、どれを先に直すか", "codes": ["D1", "D2", "D4", "D12", "D21"], "applies": [{"scale": ["solo"]}]},
+  {"id": "V07", "group": "B", "title": "テスト担当", "weight": 3, "asks": "この合格は何を示していないか", "codes": ["D1", "D2", "D3", "D17", "D18"], "applies": [{"lifetime": ["maintained"]}], "stance": "reviewer"},
+  {"id": "V08", "group": "B", "title": "変更を確かめる人（レビュー担当）", "weight": 2, "asks": "この変更は何を、なぜ変えたか", "codes": ["D3", "D9", "D16", "D20"], "applies": [{"scale": ["small_team", "org"]}, {"ai_written": ["most"]}], "stance": "reviewer"},
+  {"id": "V09", "group": "B", "title": "公開を決める人", "weight": 2, "asks": "壊れたら何分で戻せるか", "codes": ["D2", "D4", "D11", "D12"], "applies": [{"exposure": ["public", "internal"], "lifetime": ["maintained"]}], "stance": "reviewer"},
+  {"id": "V10", "group": "C", "title": "Web の安全の担当", "weight": 3, "asks": "外から来た値はどこを通るか", "codes": ["D4", "D7", "D16", "D22"], "applies": [{"exposure": ["public", "internal"]}], "stance": "reviewer"},
+  {"id": "V11", "group": "C", "title": "使っている部品を管理する人", "weight": 2, "asks": "古い部品、危ない部品はどれか", "codes": ["D4", "D5", "D6", "D13"], "applies": [], "stance": "reviewer"},
+  {"id": "V12", "group": "C", "title": "公開リポジトリから鍵を探す人", "weight": 3, "asks": "使える鍵が落ちていないか", "codes": ["D7"], "applies": [{"exposure": ["public"]}, {"oss": [true]}], "stance": "guard"},
+  {"id": "V13", "group": "C", "title": "入力欄に細工をする人", "weight": 2, "asks": "入力や共有リンクで他人の画面を操れるか", "codes": ["D16", "D22"], "applies": [{"exposure": ["public"]}], "stance": "guard"},
+  {"id": "V14", "group": "D", "title": "運用の担当", "weight": 2, "asks": "止まったことに誰が気づくか", "codes": ["D2", "D11", "D12", "D17", "D21"], "applies": [{"platform": ["server"]}, {"scale": ["org"]}]},
+  {"id": "V15", "group": "D", "title": "データの移し替えの担当", "weight": 2, "asks": "古い保存データは開けるか", "codes": ["D12", "D18"], "applies": [{"stores_data": ["device", "server"]}]},
+  {"id": "V16", "group": "D", "title": "料金表や規格値を更新する人", "weight": 3, "asks": "いつの値で、次はいつ見直すか", "codes": ["D1", "D8", "D19"], "applies": [{"dated_data": [true]}]},
+  {"id": "V17", "group": "D", "title": "問い合わせに答える人", "weight": 1, "asks": "利用者はどの版を使っているか", "codes": ["D11", "D17", "D21"], "applies": [{"exposure": ["public", "internal"]}]},
+  {"id": "V18", "group": "E", "title": "個人情報の担当", "weight": 3, "asks": "何が、どこへ、いつまで残るか", "codes": ["D7", "D15", "D18"], "applies": [{"personal_data": [true]}], "stance": "reviewer"},
+  {"id": "V19", "group": "E", "title": "ライセンス・素材の権利を見る人", "weight": 2, "asks": "この絵とこの部品は使ってよいか", "codes": ["D13", "D14"], "applies": [{"external_assets": [true]}, {"oss": [true]}], "stance": "reviewer"},
+  {"id": "V20", "group": "E", "title": "社内の導入審査の担当", "weight": 2, "asks": "外へ通信するか、誰が面倒を見るか", "codes": ["D4", "D10", "D13", "D15"], "applies": [{"exposure": ["internal"]}], "stance": "reviewer"},
+  {"id": "V21", "group": "F", "title": "AI に任せきりの開発者", "weight": 3, "asks": "動いているのに、なぜ動くか説明できるか", "codes": ["D1", "D3", "D16", "D20"], "applies": [{"ai_written": ["most"]}]},
+  {"id": "V22", "group": "F", "title": "次に作業する AI エージェント", "weight": 2, "asks": "手順書と確認の方法はあるか", "codes": ["D1", "D8", "D9", "D10"], "applies": [{"ai_written": ["some", "most"]}]},
+  {"id": "V23", "group": "G", "title": "結果を信じてお金や安全を決める利用者", "weight": 3, "asks": "この数字は今も正しいか", "codes": ["D1", "D3", "D19", "D21"], "applies": [{"decision": [true]}]},
+  {"id": "V24", "group": "G", "title": "更新で前のデータが消えた利用者", "weight": 3, "asks": "昨日までの設定はどこへ行ったか", "codes": ["D12", "D18", "D21"], "applies": [{"stores_data": ["device", "server"], "lifetime": ["maintained"]}]},
+  {"id": "V25", "group": "G", "title": "はじめて手伝う外部の開発者", "weight": 1, "asks": "どう動かし、どう提案すればよいか", "codes": ["D2", "D6", "D8", "D13", "D20"], "applies": [{"oss": [true]}]},
+  {"id": "V26", "group": "G", "title": "作品としてコードを読む採用側の技術者", "weight": 2, "asks": "品質への考え方が見えるか", "codes": ["D1", "D2", "D8", "D9", "D20"], "applies": [{"portfolio": [true]}], "stance": "reviewer"}
+ ]
+}

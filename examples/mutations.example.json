@@ -1,0 +1,8 @@
+{
+ "test": ["env", "PYTHONPATH=.", "python3", "tests/test_calc.py"],
+ "mutations": [
+  {"name": "料金の値を変える", "file": "calc.py", "old": "return 700", "new": "return 710"},
+  {"name": "境目を1つずらす", "file": "calc.py", "old": "size_cm <= 80", "new": "size_cm < 80"},
+  {"name": "重さの条件を外す", "file": "calc.py", "old": " and weight_kg <= 2", "new": ""}
+ ]
+}

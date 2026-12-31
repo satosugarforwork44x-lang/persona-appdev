@@ -1,0 +1,14 @@
+{
+ "scale": {"q": "作る人は何人ですか", "values": ["solo", "small_team", "org"], "ja": ["1人", "数人", "会社・組織"]},
+ "exposure": {"q": "誰が使えますか", "values": ["private", "internal", "public"], "ja": ["自分だけ", "社内・仲間", "誰でも"]},
+ "lifetime": {"q": "使い続けますか", "values": ["throwaway", "maintained"], "ja": ["試作・使い捨て", "直しながら使い続ける"]},
+ "platform": {"q": "どこで動きますか", "values": ["web", "desktop", "mobile", "server", "cli"], "ja": ["ブラウザ", "PCアプリ", "スマホアプリ", "サーバー", "コマンド"]},
+ "stores_data": {"q": "利用者のデータを保存しますか", "values": ["none", "device", "server"], "ja": ["しない", "利用者の端末の中", "サーバー"]},
+ "personal_data": {"q": "個人情報を扱いますか", "values": [true, false], "ja": ["はい", "いいえ"]},
+ "decision": {"q": "結果がお金・安全・仕事の判断に使われますか", "values": [true, false], "ja": ["はい", "いいえ"]},
+ "dated_data": {"q": "料金表や規格値など、古くなるデータを持ちますか", "values": [true, false], "ja": ["はい", "いいえ"]},
+ "external_assets": {"q": "他人や AI が作った絵・3D・音・文字・データを使いますか", "values": [true, false], "ja": ["はい", "いいえ"]},
+ "ai_written": {"q": "コードのどれくらいを AI が書きましたか", "values": ["none", "some", "most"], "ja": ["なし", "一部", "ほとんど"]},
+ "oss": {"q": "コードを公開し、他人に使ってもらいますか", "values": [true, false], "ja": ["はい", "いいえ"]},
+ "portfolio": {"q": "作品として人に見せますか", "values": [true, false], "ja": ["はい", "いいえ"]}
+}

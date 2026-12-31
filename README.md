@@ -1,0 +1,57 @@
+# persona-appdev
+
+**日本語** · [English](README.en.md) · [Deutsch](README.de.md)
+
+**アプリ開発**のコードと公開後の運用を、関わる人の人物像（ペルソナ）で点検するスキルです。リポジトリを先に測り、「誰が、いつ困るか」に当てて、直す順番を出します。個人の小さなアプリに会社向けの基準を当てないよう、最初にアプリの性格を聞きます。
+
+姉妹スキル：[persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder)（人物像を作る）、[persona-validation](https://github.com/satosugarforwork44x-lang/persona-validation)（一般向けの画面）、[persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech)（技術ツールの画面）、[persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz)（事業）。
+
+## できること
+
+| やること | 中身 |
+|---|---|
+| 性格を聞く | 12問の質問で、対象の判定と座る人を決める |
+| 測る | テストの抜け、部品の脆弱性、鍵の混入、動かない手順書、黙って捨てたエラーなど。読むだけで、コードは実行しない |
+| わざと壊す | 写しの計算を間違えさせ、テストが気づくかを調べる |
+| 順番をつける | 26種類の人物像の重みで、判定 D1〜D22 を並べる |
+| 正直に報告する | 未確認の一覧、合格が示していないこと、代わりに決めたことを出す |
+
+## 使い方
+
+Claude のスキルとして使うのが基本です（入口は `SKILL.md`）。スクリプトだけでも動きます（Python 3.9 以上、追加の部品なし）。
+
+```bash
+python3 scripts/review.py --questions                              # 質問を見て profile.json を書く
+python3 scripts/scan_repo.py ../my-app -o scan.json --audit         # 測る（--audit は部品名を外部へ問い合わせる）
+python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json   # テストがあるとき
+python3 scripts/review.py profile.json scan.json --mutate mutate.json -o REVIEW.md
+bash examples/selftest.sh                                          # このスキルの自己テスト
+```
+
+## 構成
+
+| パス | 内容 |
+|---|---|
+| `SKILL.md` | 手順と守ること |
+| `data/issues.json`、`data/roster.json`、`data/profile.json` | 判定、人物像、質問の元データ |
+| `references/app_profile.md` | 最初に聞く質問 |
+| `references/issues.md` | 判定、直し方、困る人 |
+| `references/roster.md` | 人物像 |
+| `references/verification.md` | 点検そのものの確かめ方 |
+| `references/report.md` | 報告の型 |
+| `references/pitfalls.md` | つまずきやすい点 |
+| `references/bibliography.md` | 文献と仮定 |
+| `scripts/scan_repo.py` | 測る |
+| `scripts/mutate_check.py` | わざと壊す |
+| `scripts/review.py` | 順番をつけて報告する |
+| `scripts/gen_docs.py`、`scripts/check_docs.py` | 文書を作り直す、食い違いを調べる |
+| `scripts/build_skill.py` | `.skill` ファイルを作る |
+| `examples/selftest.sh` | 架空のアプリでの自己テスト |
+
+## 限界
+
+- 人物像は、実際の利用者や専門家の代わりにはなりません。
+- 自動の検査は決まった書き方だけを探します。安全や法律の最終判断には、専門の道具と専門家が要ります。
+- 重さ・重み・基準値は仮定です。鍵は今のファイルだけを調べ、履歴は調べません。
+
+MIT License

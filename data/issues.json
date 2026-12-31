@@ -1,0 +1,27 @@
+{
+ "note": "severity（重さ）と基準値は仮定。how=auto は scan_repo.py、hand は人が確かめて facts.json に書く、mutate は mutate_check.py。applies は対象の条件（空なら常に対象）。not_shown は合格しても示していないこと。",
+ "issues": {
+  "D1": {"name": "計算や判定の中心部分に自動テストがない", "severity": 3, "how": "auto", "effort": "中", "applies": [{"lifetime": ["maintained"]}], "fix": "結果がわかっている例を3〜5件選び、期待する値と比べるテストを書く", "not_shown": "テストの中身が正しいか（D3で確かめる）", "source": "仮定"},
+  "D2": {"name": "テストやビルドが自動で走らない", "severity": 2, "how": "auto", "effort": "小", "applies": [{"lifetime": ["maintained"]}], "fix": "push のたびにテストとビルドを走らせる設定（GitHub Actions など）を足す", "not_shown": "走った結果を誰かが見ているか", "source": "S1（CI-Tests）"},
+  "D3": {"name": "わざと壊してもテストが気づかない", "severity": 3, "how": "mutate", "effort": "中", "applies": [{"lifetime": ["maintained"]}], "fix": "「結果が出る」ではなく「正しい値が出る」ことを確かめるテストに変える", "not_shown": "試していない壊し方", "source": "S5・仮定"},
+  "D4": {"name": "公開版に入る部品に既知の脆弱性がある", "severity": 3, "how": "auto", "effort": "小", "applies": [], "fix": "部品を修正版に上げ、動きを確かめてから公開する", "not_shown": "まだ報告されていない脆弱性", "source": "S1（Vulnerabilities）・S2（A03）"},
+  "D5": {"name": "開発用の道具に既知の脆弱性がある", "severity": 2, "how": "auto", "effort": "小", "applies": [], "fix": "開発用の部品を修正版に上げる。それまで開発サーバーを外のネットワークに公開しない", "not_shown": "まだ報告されていない脆弱性", "source": "S1（Vulnerabilities）・S2（A03）"},
+  "D6": {"name": "部品の版が固定されていない", "severity": 2, "how": "auto", "effort": "小", "applies": [{"lifetime": ["maintained"]}], "fix": "lock ファイルを入れるか、requirements の版を == で固定する", "not_shown": "固定した版が新しいか", "source": "S1（Pinned-Dependencies）"},
+  "D7": {"name": "鍵やパスワードらしい文字列が入っている", "severity": 3, "how": "auto", "effort": "小", "applies": [], "fix": "まず鍵を無効にして作り直し、その後ファイルから外す（消すだけでは履歴に残る）", "not_shown": "過去の履歴、形の決まっていないパスワード", "source": "S2（A02・A04）"},
+  "D8": {"name": "手順書どおりに動かせない", "severity": 2, "how": "auto", "effort": "小", "applies": [{"lifetime": ["maintained"]}, {"oss": [true]}, {"portfolio": [true]}], "fix": "README のコマンドを、何も入っていない環境で上から順に試して直す", "not_shown": "書いてあるコマンドが最後まで成功するか", "source": "仮定"},
+  "D9": {"name": "1つのファイルが大きすぎる", "severity": 1, "how": "auto", "effort": "中", "applies": [{"lifetime": ["maintained"]}], "fix": "次に直す機会に、役割ごとに分ける（大きさだけを理由に急いで分けない）", "not_shown": "分け方がわかりやすいか", "source": "仮定"},
+  "D10": {"name": "1人しか中身を知らず、判断の理由も残っていない", "severity": 2, "how": "auto", "effort": "小", "applies": [{"lifetime": ["maintained"]}], "fix": "「なぜこうしたか」を1件3行で docs に残す", "not_shown": "書かれた理由が今も正しいか", "source": "S4"},
+  "D11": {"name": "どの版が公開中か、何が変わったかがわからない", "severity": 2, "how": "auto", "effort": "小", "applies": [{"exposure": ["public", "internal"], "lifetime": ["maintained"]}], "fix": "変更履歴（CHANGELOG）か版のタグを付け、画面にも版を出す", "not_shown": "記録と公開中の版が一致するか", "source": "仮定"},
+  "D12": {"name": "公開後に壊れたとき、元に戻す手順がない", "severity": 2, "how": "hand", "effort": "小", "applies": [{"exposure": ["public", "internal"], "lifetime": ["maintained"]}], "fix": "前の版に戻す手順を README に書き、1回試す", "not_shown": "本番で戻せるか", "source": "仮定"},
+  "D13": {"name": "使ってよい条件（ライセンス）がない、または食い違う", "severity": 1, "how": "auto", "effort": "小", "applies": [{"oss": [true]}, {"exposure": ["public"]}], "fix": "公開するなら LICENSE を置く。公開しないなら package.json を UNLICENSED にして食い違いをなくす", "not_shown": "使っている部品の条件を守れているか", "source": "S1（License）"},
+  "D14": {"name": "絵・3D・音・文字・データの出どころと利用条件が書かれていない", "severity": 2, "how": "hand", "effort": "小", "applies": [{"external_assets": [true], "exposure": ["public", "internal"]}], "fix": "素材ごとに、作った人・入手先・条件を一覧にする", "not_shown": "条件の解釈が正しいか（法律の判断は専門家）", "source": "仮定"},
+  "D15": {"name": "外部への通信があるのに、利用者に説明がない", "severity": 2, "how": "auto", "effort": "小", "applies": [{"exposure": ["public", "internal"]}], "fix": "何をどこへ送るかを1か所に書く。文字などは同梱すれば通信自体をなくせる", "not_shown": "説明が法令に足りるか、実行時だけの通信", "source": "仮定"},
+  "D16": {"name": "入力をそのまま実行・表示しうる書き方がある", "severity": 3, "how": "auto", "effort": "中", "applies": [], "fix": "見つかった行ごとに、外から来た値が入るかを確かめ、入るなら無害化する", "not_shown": "ほかの書き方による穴", "source": "S2（A05）"},
+  "D17": {"name": "エラーを黙って捨てている", "severity": 2, "how": "auto", "effort": "小", "applies": [{"lifetime": ["maintained"]}], "fix": "捨ててよい理由を1行書くか、利用者に知らせるか、記録を残す", "not_shown": "知らせる文が役に立つか", "source": "S2（A10）"},
+  "D18": {"name": "保存データの形を変えると、前の利用者のデータが壊れる", "severity": 3, "how": "hand", "effort": "中", "applies": [{"stores_data": ["device", "server"], "lifetime": ["maintained"]}], "fix": "保存データに版の番号を入れ、古い版で作ったデータを開くテストを置く", "not_shown": "とても古い版からの更新", "source": "仮定"},
+  "D19": {"name": "古くなるデータに、気づく仕組みがない", "severity": 3, "how": "hand", "effort": "小", "applies": [{"dated_data": [true]}], "fix": "確認日を画面に出し、期限を過ぎたらテストか画面で知らせる", "not_shown": "データの値そのものが正しいか", "source": "仮定"},
+  "D20": {"name": "何を変えたか説明できない変更が多い", "severity": 2, "how": "auto", "effort": "小", "applies": [{"lifetime": ["maintained"]}], "fix": "変更ごとに理由を1行書く。AI に頼んだ変更は、決めたことと仮定も書かせる", "not_shown": "説明が正しいか、本人が説明できるか", "source": "S3・S5"},
+  "D21": {"name": "利用者の困りごとが開発者に届かない", "severity": 2, "how": "hand", "effort": "小", "applies": [{"exposure": ["public", "internal"], "lifetime": ["maintained"]}], "fix": "画面に連絡先か報告フォームを置く。版の番号も一緒に送れるようにする", "not_shown": "届いた報告に答えているか", "source": "仮定"},
+  "D22": {"name": "Web の安全設定（応答ヘッダー）がない", "severity": 1, "how": "auto", "effort": "小", "applies": [{"platform": ["web"], "exposure": ["public"]}], "fix": "CSP などのヘッダーを、公開先の設定ファイルに足す", "not_shown": "公開先の管理画面だけで設定したもの、設定の強さ", "source": "S2（A02）"}
+ }
+}
