@@ -28,6 +28,7 @@ codes = lambda x, k: {i["code"] for i in x[k]}
 assert {"D12"} <= codes(r, "hit") and {"D19"} <= codes(r, "pass") and {"D3", "D4", "D14", "D18", "D21"} <= codes(r, "unchecked")
 assert "portfolio" in r["need"], "未回答の質問が報告されない"
 assert "D3" in codes(w, "hit")
+assert all(i["people"] for i in r["hit"]), ("困る人がいない問題", [i["code"] for i in r["hit"] if not i["people"]])
 assert codes(t, "hit") == {"D7", "D16"}, ("使い捨ての試作に多すぎる指摘", codes(t, "hit"))
 import subprocess, sys
 (o / "p.json").write_text('{"scale": "huge"}')
