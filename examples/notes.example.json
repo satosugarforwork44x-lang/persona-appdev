@@ -1,8 +1,42 @@
 {
  "predictions": [
-  {"code": "D1", "by": "作った人", "why": "計算のテストを書いた覚えがない（架空の例）"},
-  {"code": "D22", "by": "審査する側", "why": "個人のWebアプリでは設定が抜けやすい（架空の例）"}
+  {
+   "code": "D1",
+   "by": "作った人",
+   "why": "計算のテストを書いた覚えがない（架空の例）"
+  },
+  {
+   "code": "D22",
+   "by": "審査する側",
+   "why": "個人のWebアプリでは設定が抜けやすい（架空の例）"
+  }
  ],
- "decisions": [{"what": "履歴の中の鍵は調べない", "instead_of": "専用の道具で全履歴を調べる", "if_wrong": "消したつもりの鍵を見落とす", "confirmed": false}],
- "spot_checks": [{"claim": "D8：README のコマンドが存在しない", "how": "package.json の scripts を開く", "seen": "", "agrees": null}]
+ "decisions": [
+  {
+   "what": "履歴の中の鍵は調べない",
+   "instead_of": "専用の道具で全履歴を調べる",
+   "if_wrong": "消したつもりの鍵を見落とす",
+   "confirmed": false
+  }
+ ],
+ "spot_checks": [
+  {
+   "claim": "D8：README のコマンドが存在しない",
+   "how": "package.json の scripts を開く",
+   "seen": "",
+   "agrees": null
+  }
+ ],
+ "accepted": [
+  {
+   "code": "D32",
+   "why": "次の版で見た目を作り直す（架空の例）",
+   "until": "2027-06-30"
+  },
+  {
+   "code": "D42",
+   "why": "期限が過ぎた例",
+   "until": "2026-06-30"
+  }
+ ]
 }
