@@ -2,8 +2,8 @@
 """事実に人物像を当て、直す順番をつけて報告する。
 
 使い方:
-    python3 scripts/review.py --questions                       # 最初に聞く質問
-    python3 scripts/review.py profile.json scan.json -o REVIEW.md [--facts facts.json] [--mutate mutate.json] [--notes notes.json] [--json review.json]
+    python3 scripts/review.py --questions [--lang en|de]        # 最初に聞く質問
+    python3 scripts/review.py profile.json scan.json -o REVIEW.md [--facts facts.json] [--mutate mutate.json] [--notes notes.json] [--json review.json] [--lang en|de]
 
 profile.json  アプリの性格（data/profile.json の項目）。答えのない項目は「わからない」として報告する
 facts.json    手で確かめたこと {"D12": {"hit": true, "evidence": "…", "not_shown": "…"}}。自動の結果より優先する
@@ -18,12 +18,15 @@ import datetime as dt
 import json
 from pathlib import Path
 
-VERSION = "0.5.1"
+import lang
+
+VERSION = "0.6.0"
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 def load(p: Path | None) -> dict:
-    return json.loads(p.read_text(encoding="utf-8")) if p else {}
+    d = json.loads(p.read_text(encoding="utf-8")) if p else {}
+    return lang.L.data(p.name, d) if p and p.parent == DATA else d
 
 
 def aslist(x) -> list:
@@ -255,23 +258,30 @@ def main() -> None:
     ap.add_argument("--idea", type=Path, help="構想のときの idea.json。決めたことが実物で守られているかを並べる")
     ap.add_argument("--json", type=Path)
     ap.add_argument("--questions", action="store_true")
+    ap.add_argument("--lang", choices=lang.LANGS, default="ja", help="報告の言語 / report language / Sprache des Berichts")
     ap.add_argument("-o", "--out", type=Path, default=Path("REVIEW.md"))
     a = ap.parse_args()
+    lang.use(a.lang)
     spec = load(DATA / "profile.json")
     if a.questions:
         for k, s in spec.items():
-            print(f"{s['q']}  [{k}]\n    " + " / ".join(f"{j}={json.dumps(v)}" for j, v in zip(s["ja"], s["values"])))
+            print(lang.L.fill(f"{s['q']}  [{k}]\n    " + " / ".join(f"{j}={json.dumps(v)}" for j, v in zip(s["ja"], s["values"]))))
         return
     if not a.profile or not a.scan:
         ap.error("profile.json と scan.json が要る（質問は --questions）")
-    prof, scan, notes = load(a.profile), load(a.scan), load(a.notes)
+    prof, scan = load(a.profile), load(a.scan)
+    notes = lang.L.keep_all(load(a.notes), ("code", "until"))
+    facts, mutate, idea = lang.L.keep_all(load(a.facts)), load(a.mutate), load(a.idea)
+    idea["decisions"] = lang.L.keep_all(idea.get("decisions", {}))
+    for f in [*scan.get("facts", {}).values(), *([mutate] if mutate else [])]:
+        f["evidence"] = lang.L.evidence(f["evidence"])
     check_profile(prof, spec)
     if prof.get("stage") == "idea":
         raise SystemExit("構想の段階では測る物がない。plan.py を使う")
-    r = review(prof, scan, load(a.facts), load(a.mutate), notes, scan.get("date"))
+    r = review(prof, scan, facts, mutate, notes, scan.get("date"))
     if a.only:
         stages = load(DATA / "issues.json")["stages"]
-        pick = ["画面", "使い勝手", "見た目と名前"] if a.only == "design" else a.only.split(",")
+        pick = ["画面", "使い勝手", "見た目と名前"] if a.only == "design" else [lang.L.stage(s.strip(), stages) for s in a.only.split(",")]
         if set(pick) - set(stages):
             raise SystemExit(f"--only に知らない段階がある。使えるもの：design、{'、'.join(stages)}")
         r["hidden_stop"] = [i for i in r["hit"] if i["stop"] and i["stage"] not in pick]
@@ -280,12 +290,12 @@ def main() -> None:
         r["only"] = pick
         sturdy(r["hit"], r["seated"])  # 絞った範囲の中で数え直す
     detail = a.out.with_name(a.out.stem + "_detail" + a.out.suffix)
-    a.out.write_text(write(r, scan, notes, detail.name, load(a.idea)), encoding="utf-8")
-    detail.write_text(write_detail(r, prof, scan, notes), encoding="utf-8")
+    a.out.write_text(lang.L.out(write(r, scan, notes, detail.name, idea)), encoding="utf-8")
+    detail.write_text(lang.L.out(write_detail(r, prof, scan, notes)), encoding="utf-8")
     if a.json:
-        a.json.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"問題{len(r['hit'])}、合格{len(r['pass'])}、未確認{len(r['unchecked'])}、対象外{len(r['na'])}、人物像{len(r['seated'])} -> {a.out}、{detail.name}")
+        a.json.write_text(json.dumps(lang.L.fill_all(r), ensure_ascii=False, indent=1), encoding="utf-8")
+    print(lang.L.out(f"問題{len(r['hit'])}、合格{len(r['pass'])}、未確認{len(r['unchecked'])}、対象外{len(r['na'])}、人物像{len(r['seated'])} -> {a.out}、{detail.name}"))
 
 
 if __name__ == "__main__":
-    main()
+    lang.run(main)

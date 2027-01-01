@@ -4,9 +4,14 @@
 
 A Claude skill that reviews **app development** — code, release and upkeep — with personas of the people involved. It measures the repository first, then asks who gets hurt and when, and orders the fixes. It starts with questions about the app, so that company-grade rules are not applied to a small personal one.
 
-**Language:** Claude answers in your language. The instructions (`SKILL.md`), the references and the reports written by the scripts are in Japanese.
+**Language:** You do not need Japanese to use this skill. Claude answers in your language, and the scripts write reports in English, German or Japanese (`--lang en`, `de`, `ja`). Only the files Claude reads itself (`SKILL.md` and `references/`) and the scripts' `--help` are in Japanese.
 
-Siblings: [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) (makes personas), [persona-validation](https://github.com/satosugarforwork44x-lang/persona-validation) (consumer screens), [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech) (technical tools), [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz) (business cases).
+**Sibling skills** (this one looks at the code and at running the app after release; use these for the rest)
+
+- [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder): decide who the app is for. Builds user personas from your research
+- [persona-validation](https://github.com/satosugarforwork44x-lang/persona-validation): try an app, game or quiz for the general public before release. Many simulated users show where people get lost or give up
+- [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech): find and rank what is hard to use in tools engineers use at work (calculation, measurement, analysis)
+- [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz): check whether a business plan, quote or investment holds up
 
 ## What it does
 
@@ -47,19 +52,19 @@ It first asks who uses the app, which stage it is in, and so on. "I don't know" 
 
 ## Scripts only
 
-Python 3.11 or later, no extra packages.
+Python 3.11 or later, no extra packages. `--lang en` gives English reports; without it they are in Japanese.
 
 ```bash
 # Idea (no code yet)
 python3 scripts/plan.py --template -o idea.json              # write the form
-python3 scripts/review.py --questions                        # read the questions, then write profile.json
-python3 scripts/plan.py profile.json idea.json -o PLAN.md    # review the idea
+python3 scripts/review.py --questions --lang en   # read the questions, then write profile.json
+python3 scripts/plan.py profile.json idea.json -o PLAN.md --lang en   # review the idea
 
 # Unfinished or finished
-python3 scripts/scan_repo.py ../my-app -o scan.json --audit  # measure (--audit sends package names to outside services)
-python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json       # if there are tests; this runs them
-python3 scripts/review.py profile.json scan.json --mutate mutate.json -o REVIEW.md   # leave out --mutate if there are none
-python3 scripts/review.py profile.json scan.json --only design -o DESIGN.md   # screens, navigation, look and names only
+python3 scripts/scan_repo.py ../my-app -o scan.json --audit --lang en   # measure (--audit sends package names to outside services)
+python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json --lang en   # if there are tests; this runs them
+python3 scripts/review.py profile.json scan.json --mutate mutate.json -o REVIEW.md --lang en   # leave out --mutate if there are none
+python3 scripts/review.py profile.json scan.json --only design -o DESIGN.md --lang en   # screens, navigation, look and names only
 
 bash examples/selftest.sh                                    # self-test of this skill
 ```
@@ -86,10 +91,11 @@ Run `mutate_check.py` only on repositories you trust, because it runs their test
 | `scripts/scan_repo.py` | Measure |
 | `scripts/mutate_check.py` | Break a copy on purpose |
 | `scripts/review.py` | Rank and report |
+| `scripts/lang.py`, `data/lang/` | English and German reports, and their translations |
 | `scripts/gen_docs.py`, `scripts/check_docs.py` | Regenerate the documents, find mismatches |
 | `scripts/build_skill.py` | Build the `.skill` file |
 | `examples/solo_developers.personas.json` | Personas of solo developers who use this skill (persona-builder format, mostly assumptions) |
-| `examples/selftest.sh` | Self-test on an invented app |
+| `examples/selftest.sh`, `examples/check_lang.py` | Self-test on invented apps, check for missing translations |
 
 ## Limits
 

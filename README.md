@@ -4,7 +4,12 @@
 
 **アプリ開発**のコードと公開後の運用を、関わる人の人物像（ペルソナ）で点検するスキルです。リポジトリを先に測り、「誰が、いつ困るか」に当てて、直す順番を出します。個人の小さなアプリに会社向けの基準を当てないよう、最初にアプリの性格を聞きます。
 
-姉妹スキル：[persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder)（人物像を作る）、[persona-validation](https://github.com/satosugarforwork44x-lang/persona-validation)（一般向けの画面）、[persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech)（技術ツールの画面）、[persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz)（事業）。
+**姉妹スキル**（このスキルはコードと公開後の運用を見ます。ほかのことは次のスキルで見ます）
+
+- [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder)：だれのためのアプリかを決める。利用者の人物像を、調べた資料から作ります
+- [persona-validation](https://github.com/satosugarforwork44x-lang/persona-validation)：一般の人が使うアプリ、ゲーム、診断を、公開前に試す。大勢の仮の利用者に使わせ、どこで迷い、どこでやめるかを調べます
+- [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech)：技術者が仕事で使うツール（計算、測定、解析など）の、使いにくい所を見つけて順位を付けます
+- [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz)：事業計画、見積もり、投資の話が成り立つかを点検します
 
 ## できること
 
@@ -41,11 +46,13 @@ python3 scripts/build_skill.py          # SKILL.md を点検し dist/persona-app
 - 「このリポジトリを公開前に点検して。直す順番も出して」
 - 「画面と導線と名前だけ見て。AI っぽい見た目も指摘して」
 
+英語やドイツ語など、ほかの言語で頼んでも構いません。Claude は頼まれた言語で答えます。
+
 最初に、だれが使うか、どの段階かなどを聞かれます。わからない質問は「わからない」で構いません。
 
 ## スクリプトだけで使う
 
-Python 3.11 以上で動き、追加の部品は要りません。報告は日本語です。
+Python 3.11 以上で動き、追加の部品は要りません。報告は日本語・英語・ドイツ語で出せます。下のコマンドに `--lang en` か `--lang de` を付けてください（何も付けなければ日本語）。
 
 ```bash
 # 構想（コードはまだ）
@@ -82,10 +89,11 @@ bash examples/selftest.sh                                    # このスキル�
 | `scripts/mutate_check.py` | わざと壊す |
 | `scripts/plan.py`、`data/concept.json`、`references/concept.md` | 構想の点検と、その問い |
 | `scripts/review.py` | 順番をつけて報告する |
+| `scripts/lang.py`、`data/lang/` | 報告を英語とドイツ語で出すしくみと、その訳 |
 | `scripts/gen_docs.py`、`scripts/check_docs.py` | 文書を作り直す、食い違いを調べる |
 | `scripts/build_skill.py` | `.skill` ファイルを作る |
 | `examples/solo_developers.personas.json` | このスキルを使う個人開発者の人物像（persona-builder の形式、仮定が中心） |
-| `examples/selftest.sh` | 架空のアプリでの自己テスト |
+| `examples/selftest.sh`、`examples/check_lang.py` | 架空のアプリでの自己テスト、訳の抜けの検査 |
 
 ## 限界
 
