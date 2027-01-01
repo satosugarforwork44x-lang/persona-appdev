@@ -13,6 +13,14 @@ Ein Claude-Skill, der **App-Entwicklung** – Code, Veröffentlichung und Pflege
 - [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech): findet und ordnet, was an Werkzeugen für Ingenieure (Berechnung, Messung, Analyse) schwer zu bedienen ist
 - [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz): prüft, ob ein Geschäftsplan, ein Angebot oder eine Investition trägt
 
+## Was es bringt
+
+- **Viele Blickwinkel**: 52 Personas in 9 Gruppen; nur die, die zur App passen, werden eingesetzt – 2 für ein Wegwerf-Werkzeug nur für dich, 34 für eine öffentliche private Web-App (mitgeliefertes Beispielprofil)
+- **Weniger Tokens**: Ein Skript misst das Repository zuerst, der Code wird nicht vollständig gelesen. Django: rund 7,2 Mio. Tokens Code, rund 4.700 Tokens Messergebnis (etwa 1/1500)
+- **Wiederholbar**: Gleicher Code, gleiche Messung (zweimal geprüft an 6 bekannten Open-Source-Repositories), also ist ein Vorher-Nachher-Vergleich möglich. Mitgelieferte Demo-App mit 25 eingebauten Mängeln: 25 gefunden, 0 Fehlalarme in der korrigierten Fassung
+
+Wie gemessen wurde: [docs/EFFECTS.md](docs/EFFECTS.md) (gemessen am 2027-01-01)
+
 ## Was er macht
 
 | Schritt | Inhalt |
@@ -75,6 +83,7 @@ bash examples/selftest.sh                                    # Selbsttest dieses
 
 | Pfad | Inhalt |
 |---|---|
+| `docs/EFFECTS.md` | Wie die Wirkung gemessen wurde, und die Ergebnisse |
 | `SKILL.md` | Ablauf und Regeln für Claude |
 | `data/issues.json`, `data/roster.json`, `data/profile.json` | Quelldaten: Befunde, Archetypen, Fragen |
 | `data/eol.json` | Support-Ende der Laufzeitumgebungen mit Prüfdatum |

@@ -11,6 +11,14 @@
 - [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech)：技術者が仕事で使うツール（計算、測定、解析など）の、使いにくい所を見つけて順位を付けます
 - [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz)：事業計画、見積もり、投資の話が成り立つかを点検します
 
+## 効果
+
+- **多面的な視点**：開発に関わる 52 種類の人物像（9 グループ）から、アプリに合う人だけを選んで点検する。自分だけで使うツールなら 2 人、公開する個人の Web アプリ（付属の設定例）なら 34 人
+- **トークンの削減**：先にスクリプトで測るので、コードを全部は読ませない。Django では、コード全体が約 720 万トークン、測定結果は約 4,700 トークン（約 1/1500）
+- **同じ結果**：同じコードなら測定は毎回同じ（有名なオープンソース 6 つで 2 回ずつ確認）。直す前と後を比べられる。欠点を 25 個入れた付属の架空アプリでは 25 個を検出し、直した版では誤検知 0
+
+測り方と数字の詳細：[docs/EFFECTS.md](docs/EFFECTS.md)（2027-01-01 測定）
+
 ## できること
 
 | やること | 中身 |
@@ -73,6 +81,7 @@ bash examples/selftest.sh                                    # このスキル�
 
 | パス | 内容 |
 |---|---|
+| `docs/EFFECTS.md` | 効果の測り方と結果 |
 | `SKILL.md` | 手順と守ること |
 | `data/issues.json`、`data/roster.json`、`data/profile.json` | 判定、人物像、質問の元データ |
 | `docs/decisions.md` | このスキルの作り方を決めた理由 |

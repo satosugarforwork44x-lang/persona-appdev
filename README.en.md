@@ -13,6 +13,14 @@ A Claude skill that reviews **app development** — code, release and upkeep —
 - [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech): find and rank what is hard to use in tools engineers use at work (calculation, measurement, analysis)
 - [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz): check whether a business plan, quote or investment holds up
 
+## What you get
+
+- **Many viewpoints**: 52 personas in 9 groups; only those who fit your app are seated — 2 for a throwaway tool just for you, 34 for a public personal web app (the bundled example profile)
+- **Fewer tokens**: a script measures the repository first, so the code is not read in full. Django: about 7.2M tokens of code, about 4.7K tokens of scan results (about 1/1500)
+- **Repeatable**: the same code gives the same scan, every time (checked twice on 6 well-known open-source repositories), so you can compare before and after. The bundled demo app with 25 seeded defects: 25 found, 0 false alarms on the fixed version
+
+How this was measured: [docs/EFFECTS.md](docs/EFFECTS.md) (measured 2027-01-01)
+
 ## What it does
 
 | Step | Content |
@@ -75,6 +83,7 @@ Run `mutate_check.py` only on repositories you trust, because it runs their test
 
 | Path | Content |
 |---|---|
+| `docs/EFFECTS.md` | How the effects were measured, and the results |
 | `SKILL.md` | Procedure and rules for Claude |
 | `data/issues.json`, `data/roster.json`, `data/profile.json` | Source data: issues, archetypes, questions |
 | `data/eol.json` | Support end dates of runtimes, with the date they were checked |
