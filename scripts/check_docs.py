@@ -29,6 +29,12 @@ def main() -> None:
         for f in sorted([*(ROOT / "references").glob("*.md"), *(ROOT / "scripts").glob("*.py")]):
             if f.name not in t:
                 out.append(f"{d}: {f.name} が載っていない")
+    shape = {}
+    for d in DOCS[:3]:
+        t = (ROOT / d).read_text(encoding="utf-8")
+        shape[d] = (len(re.findall(r"^## ", t, re.M)), len(re.findall(r"^python3 ", t, re.M)))
+    if len(set(shape.values())) > 1:
+        out.append(f"README の見出しとコマンドの数が言語でそろっていない: {shape}")
     print("\n".join(out) or "文書は実物と一致")
     sys.exit(bool(out))
 
