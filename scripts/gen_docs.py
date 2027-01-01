@@ -27,7 +27,7 @@ def docs() -> dict[str, str]:
         a += [f"## {s}（{t}）\n"]
         for c, i in iss["issues"].items():
             if i["stage"] == s:
-                a += [f"### {c} {i['name']}\n", f"- 重さ {i['severity']}、手間：{i['effort']}、調べ方：{HOW[i['how']]}"]
+                a += [f"### {c} {i['name']}\n", f"- {'公開を止める。' if i.get('stop') else ''}重さ {i['severity']}、手間：{i['effort']}、調べ方：{HOW[i['how']]}"]
                 a += [f"- 見る所：{i['look']}"] if i.get("look") else []
                 a += [f"- 対象：{cond(i['applies'], spec)}", f"- 直し方：{i['fix']}", f"- 合格しても示していないこと：{i['not_shown']}", f"- 困る人：{'、'.join(people[c])}", f"- 放っておくと：{i['trouble']}", f"- 出典：{i['source']}\n"]
     b = [head + f"# 人物像（{len(ros['personas'])}種類）\n", ros["note"] + "\n"]

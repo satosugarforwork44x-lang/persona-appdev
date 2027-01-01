@@ -8,7 +8,7 @@ Siblings: [persona-builder](https://github.com/satosugarforwork44x-lang/persona-
 
 ## What it does
 
-- 14 questions decide which of the 42 archetypes and which issues D1–D45 apply (`references/app_profile.md`, `references/roster.md`, `references/issues.md`).
+- 15 questions decide which of the 47 archetypes and which issues D1–D54 apply (`references/app_profile.md`, `references/roster.md`, `references/issues.md`).
 - `scripts/scan_repo.py` measures the repository without running its code; `--audit` sends package names and versions to npm / PyPI services.
 - `scripts/mutate_check.py` breaks a copy of the app on purpose and checks that its tests notice. It runs your test command: use it on repositories you trust.
 - `scripts/review.py` ranks the issues and lists what was not checked, what a pass does not show, and what was decided for you (`references/verification.md`, `references/report.md`).

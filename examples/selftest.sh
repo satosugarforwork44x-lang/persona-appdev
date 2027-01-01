@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT
 python3 make_demo.py "$OUT"
 for a in bad good weak; do python3 ../scripts/scan_repo.py "$OUT/$a" --today 2027-01-01 -o "$OUT/$a.json"; done
+for a in ios android desktop; do for k in bad good; do python3 ../scripts/scan_repo.py "$OUT/${a}_$k" --today 2027-01-01 -o "$OUT/${a}_$k.json" >/dev/null; done; done
 python3 ../scripts/mutate_check.py "$OUT/good" mutations.example.json -o "$OUT/m-good.json"
 python3 ../scripts/mutate_check.py "$OUT/weak" mutations.example.json -o "$OUT/m-weak.json"
 python3 ../scripts/review.py profile.example.json "$OUT/bad.json" --facts facts.example.json --notes notes.example.json --json "$OUT/r.json" -o "$OUT/BAD.md"
@@ -22,6 +23,15 @@ want = {"D1", "D2", "D6", "D7", "D8", "D10", "D11", "D13", "D15", "D16", "D17", 
 assert hits("bad.json") == want, ("bad", hits("bad.json") ^ want)
 assert hits("good.json") == set(), ("good で誤って鳴った", hits("good.json"))
 assert "AKIAABCD" not in (o / "bad.json").read_text() + (o / "BAD.md").read_text(), "鍵の値が報告に出ている"
+# スマホとデスクトップ：欠点では鳴り、直した版では鳴らない
+for app, codes_ in {"ios": {"D47"}, "android": {"D7", "D47"}, "desktop": {"D49", "D50"}}.items():
+    b, g = (j(f"{app}_{k}.json")["facts"] for k in ("bad", "good"))
+    for c in codes_:
+        assert b[c]["status"] == "hit" and g[c]["status"] == "pass", (app, c, b[c], g[c])
+# 公開を止めるものが先に来る
+order = [i["code"] for i in j("r.json")["hit"]]
+assert order.index("D2") > max(order.index("D1"), order.index("D45")), "テストを作る前に、自動化を勧めている"
+assert j("r.json")["hit"][0]["stop"], "公開を止める問題が1番目に来ていない"
 assert j("m-good.json")["status"] == "pass" and j("m-weak.json")["status"] == "hit"
 assert not any(m["noticed"] for m in j("m-weak.json")["mutations"])
 r, w, t = j("r.json"), j("w.json"), j("t.json")

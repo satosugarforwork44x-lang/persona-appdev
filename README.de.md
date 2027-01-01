@@ -8,7 +8,7 @@ Verwandte Skills: [persona-builder](https://github.com/satosugarforwork44x-lang/
 
 ## Was er tut
 
-- 14 Fragen entscheiden, welche der 42 Archetypen und welche Befunde D1–D45 gelten (`references/app_profile.md`, `references/roster.md`, `references/issues.md`).
+- 15 Fragen entscheiden, welche der 47 Archetypen und welche Befunde D1–D54 gelten (`references/app_profile.md`, `references/roster.md`, `references/issues.md`).
 - `scripts/scan_repo.py` misst das Repository, ohne dessen Code auszuführen; `--audit` sendet Paketnamen und Versionen an npm- bzw. PyPI-Dienste.
 - `scripts/mutate_check.py` verfälscht eine Kopie der App absichtlich und prüft, ob die Tests es bemerken. Der Testbefehl wird ausgeführt: nur bei vertrauenswürdigen Repositories verwenden.
 - `scripts/review.py` ordnet die Befunde und nennt, was nicht geprüft wurde, was ein bestandener Punkt nicht zeigt und was stellvertretend entschieden wurde (`references/verification.md`, `references/report.md`).
