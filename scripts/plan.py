@@ -3,7 +3,7 @@
 
 使い方:
     python3 scripts/plan.py --template -o idea.json        # 書き込む用紙
-    python3 scripts/plan.py profile.json idea.json -o PLAN.md
+    python3 scripts/plan.py profile.json idea.json -o PLAN.md [--lang en|de]
 
 idea.json:
     {"name": "…", "core": {"who": "…", …}, "decisions": {"D23": "Web にする。理由は…"}}
@@ -16,6 +16,7 @@ import argparse
 import json
 from pathlib import Path
 
+import lang
 from review import DATA, VERSION, applies, check_profile, load
 
 KINDS = ["後から変えにくい", "待ち時間・費用", "最初の版の前に"]
@@ -80,7 +81,9 @@ def main() -> None:
     ap.add_argument("idea", type=Path, nargs="?")
     ap.add_argument("--template", action="store_true")
     ap.add_argument("-o", "--out", type=Path)
+    ap.add_argument("--lang", choices=lang.LANGS, default="ja", help="報告の言語 / report language / Sprache des Berichts")
     a = ap.parse_args()
+    lang.use(a.lang)
     data = load(DATA / "concept.json")
     if a.template:
         out = a.out or Path("idea.json")
@@ -94,11 +97,11 @@ def main() -> None:
     prof, idea = load(a.profile), load(a.idea)
     check_profile(prof, load(DATA / "profile.json"))
     check_idea(idea, data)
-    text, left = write(prof, idea, data)
+    text, left = write(prof, lang.L.keep_all(idea), data)
     out = a.out or Path("PLAN.md")
-    out.write_text(text, encoding="utf-8")
-    print(f"まだ決まっていない問い{left}件 -> {out}")
+    out.write_text(lang.L.out(text), encoding="utf-8")
+    print(lang.L.out(f"まだ決まっていない問い{left}件 -> {out}"))
 
 
 if __name__ == "__main__":
-    main()
+    lang.run(main)

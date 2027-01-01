@@ -1,0 +1,2402 @@
+{
+ "issues": {
+  "D1": {
+   "name": "Keine automatischen Tests für die zentralen Berechnungen oder Entscheidungen",
+   "trouble": "Sie ändern einen Koeffizienten und merken nicht, dass sich auch andere Ergebnisse geändert haben",
+   "fix": "3–5 Beispiele mit bekanntem Ergebnis wählen und Tests schreiben, die mit dem erwarteten Wert vergleichen",
+   "not_shown": "Ob die Tests selbst richtig sind (das prüft D3)"
+  },
+  "D2": {
+   "name": "Tests und Build laufen nicht automatisch",
+   "trouble": "Die Tests werden vergessen, und eine kaputte Version erreicht die Nutzer",
+   "fix": "Tests und Build bei jedem Push ausführen lassen (z. B. mit GitHub Actions)",
+   "not_shown": "Ob sich jemand die Ergebnisse ansieht"
+  },
+  "D3": {
+   "name": "Die Tests merken nicht, wenn der Code absichtlich beschädigt wird",
+   "trouble": "Man vertraut auf „alles bestanden“, veröffentlicht und liefert weiter falsche Ergebnisse",
+   "fix": "Die Tests von „ein Ergebnis erscheint“ auf „der richtige Wert erscheint“ umstellen",
+   "not_shown": "Arten der Beschädigung, die nicht ausprobiert wurden"
+  },
+  "D4": {
+   "name": "Ein Paket in der veröffentlichten Version hat eine bekannte Schwachstelle",
+   "trouble": "Die laufende App wird mit einer bekannten Methode angegriffen",
+   "fix": "Auf eine korrigierte Version aktualisieren, Funktion prüfen, dann veröffentlichen",
+   "not_shown": "Noch nicht gemeldete Schwachstellen"
+  },
+  "D5": {
+   "name": "Ein Entwicklungswerkzeug hat eine bekannte Schwachstelle",
+   "trouble": "Der eigene PC ist beim Entwickeln angreifbar (Nutzer sind nicht betroffen)",
+   "fix": "Das Entwicklungspaket aktualisieren. Bis dahin den Entwicklungsserver nicht in fremden Netzen freigeben",
+   "not_shown": "Noch nicht gemeldete Schwachstellen"
+  },
+  "D6": {
+   "name": "Paketversionen sind nicht festgelegt",
+   "trouble": "Dieselbe Installation holt eine andere Version, und die App läuft nicht",
+   "fix": "Eine Lock-Datei einchecken oder Versionen in requirements mit == festlegen",
+   "not_shown": "Ob die festgelegten Versionen aktuell sind"
+  },
+  "D7": {
+   "name": "In den Dateien steht Text, der wie ein Schlüssel oder Passwort aussieht",
+   "trouble": "Jemand findet den Schlüssel; es drohen unbekannte Rechnungen oder Datendiebstahl",
+   "fix": "Zuerst den Schlüssel sperren und neu erzeugen, dann aus den Dateien entfernen (Löschen allein lässt ihn im Verlauf)",
+   "not_shown": "Der frühere Verlauf und Passwörter ohne festes Format"
+  },
+  "D8": {
+   "name": "Die App lässt sich nach der Anleitung nicht starten",
+   "trouble": "Genau abgetippte Befehle funktionieren nicht, der erste Tag ist verloren",
+   "fix": "Die Befehle der README auf einem leeren System von oben nach unten ausprobieren und korrigieren",
+   "not_shown": "Ob die Befehle bis zum Ende durchlaufen"
+  },
+  "D9": {
+   "name": "Eine einzelne Datei ist zu groß",
+   "trouble": "Bei jeder Änderung muss man viel lesen und beschädigt Unbeteiligtes",
+   "fix": "Bei der nächsten Gelegenheit nach Aufgaben aufteilen (nicht allein wegen der Größe übereilen)",
+   "not_shown": "Ob die Aufteilung verständlich ist"
+  },
+  "D10": {
+   "name": "Nur eine Person kennt den Code, und die Gründe sind nicht festgehalten",
+   "trouble": "Man versteht die eigene Entscheidung von vor sechs Monaten nicht und wiederholt den Fehler",
+   "fix": "„Warum so?“ in docs festhalten, drei Zeilen pro Entscheidung",
+   "not_shown": "Ob die Gründe heute noch gelten"
+  },
+  "D11": {
+   "name": "Unklar, welche Version online ist und was sich geändert hat",
+   "trouble": "Jemand meldet „geht nicht“, und niemand weiß, welche Version gemeint ist",
+   "fix": "CHANGELOG oder Versions-Tags führen und die Version auch in der App anzeigen",
+   "not_shown": "Ob die Aufzeichnungen zur laufenden Version passen"
+  },
+  "D12": {
+   "name": "Kein Ablauf, um nach einer fehlerhaften Veröffentlichung zurückzugehen",
+   "trouble": "Die kaputte Version bleibt online, bis sie repariert ist",
+   "fix": "Die Schritte zur vorigen Version in die README schreiben und einmal ausprobieren",
+   "look": "In README oder Notizen nach den Schritten und dem Datum des letzten Versuchs suchen",
+   "not_shown": "Ob es im Echtbetrieb klappt"
+  },
+  "D13": {
+   "name": "Nutzungsbedingungen (Lizenz) fehlen oder widersprechen sich",
+   "trouble": "Jemand fragt, ob er es nutzen darf, und es gibt keine Antwort",
+   "fix": "Bei Veröffentlichung eine LICENSE anlegen. Sonst package.json auf UNLICENSED setzen, damit nichts widerspricht",
+   "not_shown": "Ob die Lizenzbedingungen der verwendeten Pakete eingehalten werden"
+  },
+  "D14": {
+   "name": "Herkunft und Bedingungen von Bildern, 3D, Ton, Texten oder Daten sind nicht festgehalten",
+   "trouble": "Der Urheber meldet sich, und das Material muss eilig ersetzt werden",
+   "fix": "Urheber, Quelle und Bedingungen je Material auflisten",
+   "look": "Alle Materialien auflisten und markieren, wo Urheber, Quelle und Bedingungen bekannt sind. Bei KI-Material auch die Bedingungen des Werkzeugs prüfen",
+   "not_shown": "Ob die Bedingungen richtig gelesen wurden (rechtliche Beurteilung braucht Fachleute)"
+  },
+  "D15": {
+   "name": "Die App kontaktiert externe Dienste, ohne die Nutzer zu informieren",
+   "trouble": "Die Frage „Was senden Sie wohin?“ bleibt ohne Antwort",
+   "fix": "An einer Stelle angeben, was wohin gesendet wird. Schriften und Ähnliches mitliefern, dann entfällt die Verbindung",
+   "not_shown": "Ob der Hinweis rechtlich genügt, und Verbindungen, die erst zur Laufzeit entstehen"
+  },
+  "D16": {
+   "name": "Code könnte Eingaben ungeprüft ausführen oder anzeigen",
+   "trouble": "Präparierter Text läuft auf dem Bildschirm anderer Nutzer",
+   "fix": "Für jede gefundene Zeile prüfen, ob Werte von außen hineingelangen, und sie dann bereinigen",
+   "not_shown": "Lücken durch andere Schreibweisen"
+  },
+  "D17": {
+   "name": "Fehler werden stillschweigend verworfen",
+   "trouble": "Niemand merkt, dass etwas fehlschlägt",
+   "fix": "In einer Zeile begründen, warum das in Ordnung ist, den Nutzer informieren oder protokollieren",
+   "not_shown": "Ob die Meldung hilft"
+  },
+  "D18": {
+   "name": "Eine Änderung des Speicherformats zerstört vorhandene Nutzerdaten",
+   "trouble": "Am Tag des Updates verschwinden gespeicherte Einstellungen",
+   "fix": "Gespeicherte Daten mit Versionsnummer versehen und einen Test behalten, der alte Daten öffnet",
+   "look": "Mit der vorigen Version gespeicherte Daten in der aktuellen öffnen",
+   "not_shown": "Updates von sehr alten Versionen"
+  },
+  "D19": {
+   "name": "Nichts warnt, wenn zeitabhängige Daten veraltet sind",
+   "trouble": "Die App rechnet mit alten Preisen, und jemand zahlt zu wenig",
+   "fix": "Das Prüfdatum anzeigen und nach Ablauf per Test oder Anzeige warnen",
+   "look": "Im Code oder auf dem Bildschirm nach Prüfdatum und nächstem Termin suchen",
+   "not_shown": "Ob die Werte selbst stimmen"
+  },
+  "D20": {
+   "name": "Viele Änderungen sagen nicht, was und warum geändert wurde",
+   "trouble": "Die fehlerhafte Änderung ist nicht zu finden, alles ist verdächtig",
+   "fix": "Jede Änderung mit einer Zeile begründen. Bei KI-Änderungen auch Entscheidungen und Annahmen festhalten lassen",
+   "not_shown": "Ob die Erklärung stimmt und der Autor sie vertreten kann"
+  },
+  "D21": {
+   "name": "Probleme der Nutzer erreichen die Entwicklung nicht",
+   "trouble": "Nutzer gehen, ohne etwas zu sagen",
+   "fix": "Kontakt oder Meldeformular in die App setzen und die Versionsnummer mitsenden",
+   "look": "Als Nutzer die Klicks vom Bildschirm bis zum Kontakt zählen",
+   "not_shown": "Ob Meldungen beantwortet werden"
+  },
+  "D22": {
+   "name": "Sicherheitseinstellungen für das Web (Antwort-Header) fehlen",
+   "trouble": "Die Seite lässt sich in fremde Seiten einbetten, oder Angriffe gelingen leichter",
+   "fix": "Header wie CSP (legt fest, was geladen werden darf) in die Konfiguration des Hosters eintragen",
+   "not_shown": "Nur in der Oberfläche des Hosters gesetzte Werte und deren Strenge"
+  },
+  "D23": {
+   "name": "Die Gründe für die Technikwahl sind nicht festgehalten",
+   "trouble": "Bei jeder Wechselidee wird von vorn recherchiert",
+   "fix": "Für Sprache, Framework, Speicher und Hosting Grund und Ausstiegsbedingung notieren, je drei Zeilen",
+   "look": "In docs oder README nach „Warum“ und „Alternativen“ je Haupttechnik suchen. Eine reine Namensliste gilt als fehlend",
+   "not_shown": "Ob die Technik wirklich passt"
+  },
+  "D24": {
+   "name": "Die Version der Laufzeitumgebung ist alt oder nicht angegeben",
+   "trouble": "Eine Lücke wird gefunden, aber es kommt keine Korrektur",
+   "fix": "Auf eine unterstützte Version wechseln und sie in .nvmrc oder requires-python festhalten",
+   "not_shown": "Die tatsächlich beim Hoster laufende Version"
+  },
+  "D25": {
+   "name": "Nicht verwendete Pakete sind installiert",
+   "trouble": "Zeit geht für Updates und Schwachstellen ungenutzter Pakete verloren",
+   "fix": "Ungenutzte Pakete entfernen und die Funktion prüfen",
+   "not_shown": "Ob die genutzten Pakete nötig sind oder sich überschneiden"
+  },
+  "D26": {
+   "name": "Keine automatische Prüfung von Stil oder Typen",
+   "trouble": "Tippfehler werden weiter mit dem Auge gesucht",
+   "fix": "Ein passendes Werkzeug einführen (ESLint oder Biome für JavaScript, Ruff für Python, SwiftLint für Swift, detekt für Kotlin)",
+   "not_shown": "Ob die Regeln genügen und jedes Mal laufen"
+  },
+  "D27": {
+   "name": "Bilder oder andere Dateien für die Nutzer sind schwer",
+   "trouble": "Nutzer geben auf, bevor der erste Bildschirm erscheint",
+   "fix": "Auf Anzeigegröße verkleinern, WebP o. Ä. verwenden. Was der erste Bildschirm nicht braucht, später laden",
+   "not_shown": "Größe des gebündelten JavaScripts und echte Ladezeit"
+  },
+  "D28": {
+   "name": "Keine Anzeige für Laden, Fehler und leere Zustände",
+   "trouble": "Der Bildschirm bleibt weiß, und niemand weiß, ob er warten soll",
+   "fix": "Für jeden der drei Zustände zeigen, was passiert ist und was man tun kann",
+   "look": "Drei Dinge wirklich ausprobieren: Verbindung trennen, ohne Daten öffnen, eine kaputte Datei laden",
+   "not_shown": "Ob der Text verständlich ist (mit persona-validation prüfen)"
+  },
+  "D29": {
+   "name": "Die Grundlagen der Seite schließen manche Menschen aus",
+   "trouble": "Sie können die Schrift nicht vergrößern oder nicht sehen, wo sie sind",
+   "fix": "Sprachangabe, Zoom, Bildbeschreibungen, Fokusrahmen und reduzierte Bewegung korrigieren",
+   "not_shown": "Kontrast, Treffsicherheit und Vorlesereihenfolge (misst persona-validation)"
+  },
+  "D30": {
+   "name": "Unumkehrbare Aktionen ohne Rückfrage und ohne Rückweg",
+   "trouble": "Ein falscher Tipp löscht die ganze Arbeit",
+   "fix": "Für Löschen und Überschreiben „Rückgängig“ anbieten. Nur wo das nicht geht, nachfragen",
+   "look": "Alle Knöpfe zum Löschen, Zurücksetzen, Überschreiben und Senden auflisten, einzeln drücken und sehen, ob man zurückkann",
+   "not_shown": "Dieselben Aktionen auf anderen Bildschirmen"
+  },
+  "D31": {
+   "name": "Kein Nachweis, dass echte Nutzer es ausprobiert haben",
+   "trouble": "Alle bleiben an derselben Stelle hängen, die der Ersteller nicht sieht",
+   "fix": "Drei Personen dieselbe Aufgabe geben und notieren, wo sie stocken",
+   "look": "Nach Datum, Personenzahl, Aufgabe und Stockstellen suchen. Nur Ersteller und KI gilt als fehlend",
+   "not_shown": "Nutzergruppen, die nicht getestet haben"
+  },
+  "D32": {
+   "name": "Keine Regeln für Farben, die Bildschirme weichen voneinander ab",
+   "trouble": "Knöpfe mit gleicher Bedeutung sehen verschieden aus",
+   "fix": "Häufige Farben benennen (CSS-Variablen) und fest eingetragene ersetzen",
+   "not_shown": "Ob die Kombinationen lesbar sind, sowie Abstände und Schriftgrößen"
+  },
+  "D33": {
+   "name": "Der Server prüft die Eingaben nicht",
+   "trouble": "Werte, die an der Oberfläche vorbei gesendet werden, werden so gespeichert",
+   "fix": "Länge, Typ und Bereich auch auf dem empfangenden Server prüfen",
+   "look": "Alle Endpunkte auflisten und verfolgen, welche Zeile solche Werte prüft. Nur in der eigenen Testumgebung ausprobieren",
+   "not_shown": "Ob alle Eingänge geprüft werden"
+  },
+  "D34": {
+   "name": "Der Besitz wird nicht geprüft, fremde Daten könnten erreichbar sein",
+   "trouble": "Jemand sieht fremde Daten, und alle Betroffenen müssen informiert werden",
+   "fix": "Bei jedem Lesen und Ändern auf dem Server prüfen, ob die Daten der angemeldeten Person gehören",
+   "look": "Alle Stellen auflisten, die Daten per Nummer holen, und nach dem Besitzervergleich suchen. Nur mit zwei eigenen Testkonten prüfen",
+   "not_shown": "Administratorfunktionen und geteilte Links"
+  },
+  "D35": {
+   "name": "Anfragen nach außen haben kein Zeitlimit",
+   "trouble": "Steht die Gegenseite, wartet die App und steht ebenfalls",
+   "fix": "Ein Zeitlimit und das Verhalten bei Fehlern festlegen",
+   "not_shown": "Ob das Limit passt und Wiederholungen die Gegenseite nicht belasten"
+  },
+  "D36": {
+   "name": "Kein Ablauf für Änderungen an der Datenbankstruktur",
+   "trouble": "Nach einem neuen Feld lassen sich nur die Daten alter Nutzer nicht öffnen",
+   "fix": "Änderungen als nummerierte Schritte (Migrationen) führen und einen Test von der alten Struktur aus behalten",
+   "not_shown": "Ob es mit so vielen Daten wie im Echtbetrieb fertig wird"
+  },
+  "D37": {
+   "name": "Die Wiederherstellung aus der Sicherung wurde nie ausprobiert",
+   "trouble": "Erst nach dem Verlust zeigt sich, dass die Sicherung kaputt ist",
+   "fix": "Die Sicherung an anderer Stelle einspielen, Dauer und Verlust notieren",
+   "look": "Nach Abstand, Ort und letzter Wiederherstellung fragen. „Müsste es geben“ gilt als fehlend",
+   "not_shown": "Der Ablauf bei stehendem Echtbetrieb"
+  },
+  "D38": {
+   "name": "Nötige Einstellungen sind nicht erklärt",
+   "trouble": "Was einzustellen ist, weiß nur der Ersteller",
+   "fix": "Nur Namen und Bedeutung in .env.example oder README schreiben (nie die echten Werte)",
+   "not_shown": "Ob beim Hoster die richtigen Werte stehen"
+  },
+  "D39": {
+   "name": "Kein Ort, um vor der Veröffentlichung unter gleichen Bedingungen zu testen",
+   "trouble": "Die Nutzer werden zu den ersten Testern",
+   "fix": "Die Vorschauumgebung des Hosters nutzen und drei Prüfpunkte festlegen",
+   "look": "Fragen, wo die letzte Änderung vorher angesehen wurde. Nur lokal gilt als fehlend",
+   "not_shown": "Das Verhalten bei mehr Nutzern"
+  },
+  "D40": {
+   "name": "Die Automatisierung hat weite Rechte, oder fremde Bausteine können sich ändern",
+   "trouble": "Ein geliehener Baustein wird verändert und mit Ihren Rechten ausgeführt",
+   "fix": "Nur nötige permissions vergeben und Bausteine Dritter auf einen Commit festlegen",
+   "not_shown": "Einstellungen der Organisation und die Sicherheit der Bausteine selbst"
+  },
+  "D41": {
+   "name": "Ausfälle oder steigende Kosten würden nicht bemerkt",
+   "trouble": "Vom Ausfall erfährt man durch Nutzer, von den Kosten durch die Rechnung",
+   "fix": "Je eine Überwachung von außen und ein Kostenlimit oder eine Warnung einrichten",
+   "look": "Eine Testumgebung absichtlich stoppen und sehen, ob eine Meldung kommt; beim Hoster nach einem Kostenlimit suchen",
+   "not_shown": "Ob die benachrichtigte Person es beheben kann"
+  },
+  "D42": {
+   "name": "Nichts weist auf Paket-Updates hin",
+   "trouble": "Ein Jahr später steht ein riesiges Update an",
+   "fix": "Dependabot oder Renovate monatlich laufen lassen (ohne automatische Übernahme)",
+   "not_shown": "Ob die Updates übernommen werden"
+  },
+  "D43": {
+   "name": "Kein Ablauf für die Einstellung des Dienstes",
+   "trouble": "Am Tag der Entscheidung gibt es keinen Weg, die Daten zurückzugeben",
+   "fix": "Datenexport, Zeitpunkt der Ankündigung und Löschdatum festlegen",
+   "look": "Prüfen, ob Nutzer ihre Daten exportieren können und wie das Ende angekündigt würde",
+   "not_shown": "Ob wirklich alles gelöscht wird"
+  },
+  "D44": {
+   "name": "Fehler, Kosten und Missbrauch der KI in der App sind nicht geprüft",
+   "trouble": "Sie liefert weiter falsche Antworten, die richtig klingen",
+   "fix": "Etwa 30 Aufgaben aus dem eigenen Einsatz vorbereiten, richtige Antworten zählen, Kosten pro Aufruf und Limit pro Person festlegen",
+   "look": "Drei Dinge suchen: gezählte richtige Antworten, Kostenlimit, Schutz davor, dass fremder Text als Anweisung wirkt",
+   "not_shown": "Die Trefferquote nach einem Modell-Update"
+  },
+  "D45": {
+   "name": "Kein Test durchläuft die wichtigste Nutzung von Anfang bis Ende",
+   "trouble": "Alle Teile bestehen, aber der Knopf tut nichts",
+   "fix": "Den meistgenutzten Ablauf wählen und am echten Bildschirm testen (Playwright für Web, XCUITest für iPhone, Espresso für Android)",
+   "not_shown": "Andere Abläufe und ob echte Nutzer sich verirren"
+  },
+  "D46": {
+   "name": "Nicht bereit für die Prüfung im Store",
+   "trouble": "Die App wird abgelehnt, die Veröffentlichung verspätet sich",
+   "fix": "Hinweise und Testkonto für die Prüfer vorbereiten; Platzhalter, tote Links und abstürzende Bildschirme beseitigen",
+   "look": "Die Version auf einem echten Gerät neu installieren und jeden Bildschirm wie ein Prüfer öffnen. Nach Platzhaltern, toten Links und Anmeldeproblemen suchen",
+   "not_shown": "Dass die Prüfung bestanden wird"
+  },
+  "D47": {
+   "name": "Geräteberechtigungen ohne Begründung oder ohne Verwendung",
+   "trouble": "Die App stürzt bei der Anfrage ab oder scheitert in der Prüfung",
+   "fix": "Nur genutzte Berechtigungen behalten und den Zweck in den Worten der Nutzer erklären",
+   "not_shown": "Ob die App auch bei Ablehnung nutzbar ist"
+  },
+  "D48": {
+   "name": "Der Android-Test vor der Veröffentlichung ist nicht organisiert",
+   "trouble": "Die App ist fertig, und dann heißt es zwei Wochen oder länger warten",
+   "fix": "Drei Wochen (Annahme) vor dem Termin mindestens 12 Personen bitten, 14 Tage in Folge teilzunehmen",
+   "look": "Prüfen, ob es ein persönliches Konto ist, das nach dem 13. November 2023 angelegt wurde. Dann aktuelle Tester und Tage in Folge zählen",
+   "not_shown": "Dass der Produktionszugang genehmigt wird"
+  },
+  "D49": {
+   "name": "Nicht auf die Warnung bei der Installation vorbereitet (Signatur, Notarisierung)",
+   "trouble": "Es erscheint „gefährlich“, und Nutzer geben vorher auf",
+   "fix": "Signieren und notarisieren. Lohnen die Kosten nicht, Grund der Warnung und Öffnen an der Downloadstelle erklären",
+   "not_shown": "Ob die Warnung wirklich weg ist. Auf einem neuen PC prüfen"
+  },
+  "D50": {
+   "name": "Kein Weg, korrigierte Versionen zu den Nutzern zu bringen",
+   "trouble": "Nutzer der alten Version leiden unter einem längst behobenen Fehler",
+   "fix": "Beim Start auf neue Versionen hinweisen oder Updates einem Store oder winget überlassen",
+   "not_shown": "Ob es sich nach einem abgebrochenen Update erholt"
+  },
+  "D51": {
+   "name": "Keine Sicherung der Signaturschlüssel und des Entwicklerkontos",
+   "trouble": "Es ist die eigene App, aber Updates sind nicht mehr möglich",
+   "fix": "Schlüssel, Zertifikate und Wiederherstellungscodes an zwei Orten aufbewahren, Ablaufdaten in den Kalender (nie ins Repository)",
+   "look": "Prüfen, ob Ort der Schlüssel und Zertifikate, der Kopien und die Ablaufdaten bekannt sind. Bei Android, ob der Store den App-Signaturschlüssel verwahrt",
+   "not_shown": "Ob die Wiederherstellung wirklich klappt"
+  },
+  "D52": {
+   "name": "Die Datenschutzangaben stimmen nicht mit dem Verhalten überein",
+   "trouble": "Die Abweichung wird beanstandet und die App gesperrt",
+   "fix": "Alles Gesendete auflisten, auch von Paketen, und Store-Angaben und App-Hinweis angleichen",
+   "look": "Verwendete Pakete (Werbung, Analyse, KI) auflisten und das Gesendete Zeile für Zeile mit den Store-Angaben vergleichen",
+   "not_shown": "Alles, was Pakete im Hintergrund senden, und die rechtliche Beurteilung"
+  },
+  "D53": {
+   "name": "Bei Funkloch oder App-Wechsel geht die Arbeit verloren",
+   "trouble": "Während eines Anrufs verschwindet die angefangene Eingabe",
+   "fix": "Eingaben automatisch sichern und nach der Verbindung fortsetzen lassen",
+   "look": "Auf einem echten Gerät mitten in der Eingabe drei Dinge probieren: Flugmodus, 10 Minuten andere App, App beenden und neu öffnen",
+   "not_shown": "Alte Geräte und niedriger Akkustand"
+  },
+  "D54": {
+   "name": "Ungeklärt, was nach Löschen oder Neuinstallation mit den Daten geschieht",
+   "trouble": "Am Tag des Gerätewechsels ist die ganze Aufzeichnung weg",
+   "fix": "Speicherort festlegen, Export und Import anbieten und angeben, was nach dem Löschen bleibt",
+   "look": "App löschen, neu installieren und sehen, ob die Daten bleiben. Auch nach Schritten für den Umzug auf ein anderes Gerät suchen",
+   "not_shown": "Umzug zwischen verschiedenen Gerätearten"
+  },
+  "D55": {
+   "name": "Mehrere bekannte Vorlagenmerkmale treffen zusammen (typisch für KI oder Claude)",
+   "trouble": "Auf den ersten Blick wirkt es wie „schon wieder so eine“, der Inhalt wird nicht beachtet",
+   "fix": "Nicht alles entfernen. Eine Sache aus dem eigenen Thema wählen (Farbe, Schrift oder Form). Für beibehaltene Merkmale den Grund in einer Zeile notieren",
+   "not_shown": "Wer es gemacht hat, ob es gut aussieht, sowie Bilder und die echte Anordnung"
+  },
+  "D56": {
+   "name": "Schriftgrößen und Eckenradien nehmen ohne Regel zu",
+   "trouble": "Jeder neue Bildschirm sieht ein wenig anders aus",
+   "fix": "Auf 5–7 Schriftgrößen und 2–3 Radien begrenzen, benennen und wiederverwenden",
+   "not_shown": "Ob die Stufen sichtbar verschieden sind"
+  },
+  "D57": {
+   "name": "Das Wichtigste fällt nicht zuerst auf",
+   "trouble": "Der Zweck bleibt unklar, und die Seite wird geschlossen",
+   "fix": "Ein Element bestimmen, das auf dem ersten Bildschirm auffällt, den Rest zurücknehmen",
+   "look": "Ein Bild drei Sekunden zeigen, verdecken und fragen: „Wozu dient es, was würden Sie drücken?“ Allein: das Bild unscharf machen und notieren, was zuerst auffällt",
+   "not_shown": "Wenn Menschen verschiedene Ziele haben"
+  },
+  "D58": {
+   "name": "Zeilen mit nur einem Zeichen oder Wort, oder zerrissene Wörter",
+   "trouble": "Es wirkt hastig gemacht und stört das Lesen",
+   "fix": "Für Überschriften text-wrap: balance, für Fließtext passende Trennung verwenden (word-break: auto-phrase für Japanisch) und verbleibende Stellen kürzen",
+   "look": "Bei den Breiten 320, 390, 768 und 1440 sowie 200 % Schrift alle Umbrüche in Überschriften, Knöpfen und Tabellen ansehen",
+   "not_shown": "Nach der Übersetzung und bei größerer Schrift"
+  },
+  "D59": {
+   "name": "Sackgassen oder defekte Links",
+   "trouble": "Ein Klick bewirkt nichts, und die Seite gilt als kaputt",
+   "fix": "Ziel korrigieren oder Link entfernen. Für unerreichbare Seiten einen Zugang schaffen oder sie entfernen",
+   "not_shown": "Defekte Links zu fremden Seiten und Links, die erst zur Laufzeit entstehen"
+  },
+  "D60": {
+   "name": "Der Weg vom Einstieg zum Ziel ist nicht klar",
+   "trouble": "Die Funktion ist gut, aber die Leute gehen, bevor sie ankommen",
+   "fix": "Das häufigste Ziel wählen und Bildschirme und Entscheidungen auf dem Weg verringern",
+   "look": "Ein Ziel wählen und Bildschirme, Klicks und unklare Verzweigungen bis zum Ende notieren. Dann einen Neuling laut denkend durchgehen lassen",
+   "not_shown": "Andere Ziele und Abkürzungen für Geübte"
+  },
+  "D61": {
+   "name": "Kein Weg zurück, oder unklar, wo man ist",
+   "trouble": "Wer auf einer Unterseite landet, erfährt nicht, was es sonst gibt",
+   "fix": "Jedem Bildschirm Überschrift und Rückweg geben. Eingaben beim Zurückgehen behalten",
+   "look": "Eine Unterseite direkt öffnen: Ist klar, wo man ist, und kommt man zur Startseite? Die Zurück-Taste des Geräts drücken und sehen, ob Eingaben bleiben",
+   "not_shown": "Wohin geteilte Links führen"
+  },
+  "D62": {
+   "name": "Nicht geprüft, ob der Name der App verwechselt werden kann",
+   "trouble": "Die App ist in der Suche nicht zu finden und muss später umbenannt werden",
+   "fix": "Bei Verwechslungsgefahr früh ändern. Sonst Worte ergänzen, die sagen, was die App ist",
+   "look": "In Suche, Stores, Domains und Markendatenbanken nach gleichen und ähnlichen Namen suchen. Auch laut aussprechen: Wird er verstanden und auf Anhieb richtig getippt?",
+   "not_shown": "Ob er als Marke nutzbar ist (Fachleute fragen) und was er in anderen Sprachen bedeutet"
+  },
+  "D63": {
+   "name": "Dasselbe heißt an verschiedenen Stellen anders",
+   "trouble": "Es wird für eine andere Funktion gehalten, Rückfragen nehmen zu",
+   "fix": "Eine Wortliste anlegen und je Sache nur ein Wort verwenden",
+   "not_shown": "Absichtlich verschiedene Wörter für verschiedene Dinge und Text in Bildern"
+  },
+  "D64": {
+   "name": "Die Beschriftung sagt nicht, was ein Knopf bewirkt",
+   "trouble": "Nutzer zögern oder erhalten ein unerwartetes Ergebnis",
+   "fix": "Schreiben, was geschieht: „Angebot senden“ statt „Absenden“",
+   "not_shown": "Ob die Meldung danach dasselbe Wort verwendet"
+  },
+  "D65": {
+   "name": "Der erste Satz sagt nicht, was die App tut",
+   "trouble": "Hübsch, aber niemand weiß, wozu sie dient",
+   "fix": "In einem Satz sagen, wer damit was tun kann. Eigenlob streichen",
+   "look": "Nur erste Überschrift und Beschreibung nehmen und den Namen einer anderen App einsetzen. Passt es noch, beschreibt es diese App nicht",
+   "not_shown": "Ob der Satz Lust auf die Nutzung macht"
+  }
+ },
+ "people": {
+  "V01": {
+   "title": "Sie selbst in sechs Monaten (alles vergessen)",
+   "scene": "Nach einem halben Jahr eine Stelle ändern",
+   "asks": "Warum ist es so gebaut, und wo ändere ich es?",
+   "proof": "Notizen zu den Gründen und Tests, die danach bestehen",
+   "blind": "Glaubt, sich schon zu erinnern"
+  },
+  "V02": {
+   "title": "Entwickler, der übernimmt",
+   "scene": "Bekommt am ersten Tag nur die README",
+   "asks": "Läuft es am ersten Tag bei mir?",
+   "proof": "Nachweis, dass es auf leerem System in 30 Minuten lief (Zeit ist eine Annahme)",
+   "blind": "Beklagt schnell fehlenden Text, statt zu fragen"
+  },
+  "V03": {
+   "title": "Verantwortliche Person für Berechnungen und Entscheidungen",
+   "scene": "Korrigiert eine Formel oder einen Koeffizienten",
+   "asks": "Sind die Ergebnisse danach noch gleich?",
+   "proof": "Tests, die mit der Handrechnung übereinstimmen",
+   "blind": "Schlechte Bedienbarkeit"
+  },
+  "V04": {
+   "title": "Frontend-Entwickler",
+   "scene": "Nach einem Paket-Update ist die Anzeige zerschossen",
+   "asks": "Wo würden wir eine kaputte Anzeige bemerken?",
+   "proof": "Bilder bei den wichtigsten Breiten und Geräten",
+   "blind": "Das Verhalten bei Serverfehlern"
+  },
+  "V05": {
+   "title": "Backend-Entwickler",
+   "scene": "Bei plötzlichem Andrang häufen sich Fehler",
+   "asks": "Was bleibt, wenn etwas fehlschlägt?",
+   "proof": "Protokolle der Fehler und ein Speichern, das nicht mittendrin abbricht",
+   "blind": "Die Worte, die Nutzer sehen"
+  },
+  "V06": {
+   "title": "Einzelentwickler, der alles macht",
+   "scene": "Wählt am Wochenende, was in zwei Stunden zu tun ist",
+   "asks": "Was zuerst bei wenig Zeit?",
+   "proof": "Eine Reihenfolge, von der man nur das Oberste nimmt",
+   "blind": "Denkt, nur selbst betroffen zu sein, und schiebt auf"
+  },
+  "V07": {
+   "title": "Tester",
+   "scene": "Hört am Vortag der Veröffentlichung „alles bestanden“",
+   "asks": "Was zeigt dieses Bestanden nicht?",
+   "proof": "Nachweis, dass Tests bei absichtlicher Beschädigung fehlschlagen",
+   "blind": "Probleme der Bedienung, die kein Test abdeckt"
+  },
+  "V08": {
+   "title": "Prüfer von Änderungen (Reviewer)",
+   "scene": "600 geänderte Zeilen kommen auf einmal",
+   "asks": "Was ändert sich hier und warum?",
+   "proof": "Der Grund der Änderung und eine Liste der Entscheidungen",
+   "blind": "Hält lesbaren Code für richtigen Code"
+  },
+  "V09": {
+   "title": "Person, die über die Veröffentlichung entscheidet",
+   "scene": "Kurz vor dem Knopfdruck",
+   "asks": "In wie vielen Minuten sind wir zurück, wenn es schiefgeht?",
+   "proof": "Das Datum, an dem der Rückweg geprobt wurde",
+   "blind": "Kürzt Prüfungen, wenn ein Termin drängt"
+  },
+  "V10": {
+   "title": "Fachkraft für Websicherheit",
+   "scene": "Sieht sich in der Woche danach um",
+   "asks": "Wohin gelangen Werte von außen?",
+   "proof": "Der Weg der Eingabe und die Zeile, die sie bereinigt",
+   "blind": "Aufwand der Korrektur und Nachteile einer Sperre"
+  },
+  "V11": {
+   "title": "Person, die die Pakete verwaltet",
+   "scene": "Eine Meldung über eine Schwachstelle trifft ein",
+   "asks": "Welche Pakete sind alt oder gefährlich?",
+   "proof": "Liste der Pakete und Versionen",
+   "blind": "Der Risikounterschied zwischen Entwicklung und Veröffentlichung"
+  },
+  "V12": {
+   "title": "Jemand, der öffentliche Repositories nach Schlüsseln absucht",
+   "scene": "Durchsucht veröffentlichten Code maschinell und ständig",
+   "asks": "Liegt irgendwo ein brauchbarer Schlüssel?",
+   "proof": "(Dass es keinen brauchbaren Schlüssel gibt)",
+   "blind": "—"
+  },
+  "V13": {
+   "title": "Jemand, der Eingabefelder manipuliert",
+   "scene": "Gibt in Felder und geteilte Links etwas anderes als Text ein",
+   "asks": "Kann ich damit fremde Bildschirme steuern?",
+   "proof": "(Dass es als harmloser Text erscheint)",
+   "blind": "—"
+  },
+  "V14": {
+   "title": "Betriebsverantwortliche Person",
+   "scene": "Nachts kommt die Meldung „keine Verbindung“",
+   "asks": "Wer bemerkt einen Ausfall?",
+   "proof": "Zeitpunkt des Ausfalls und die erste Stelle zum Nachsehen",
+   "blind": "Kleine tägliche Ärgernisse der Nutzer"
+  },
+  "V15": {
+   "title": "Verantwortliche Person für die Datenmigration",
+   "scene": "Veröffentlicht eine Version mit neuem Speicherformat",
+   "asks": "Lassen sich alte Daten öffnen?",
+   "proof": "Das Ergebnis beim Öffnen alter Daten",
+   "blind": "Komplexität, die neue Nutzer nichts angeht"
+  },
+  "V16": {
+   "title": "Person, die Preislisten und Normwerte pflegt",
+   "scene": "Sieht die Ankündigung neuer Preise",
+   "asks": "Von wann ist der Wert, und wann wird er wieder geprüft?",
+   "proof": "Quelle, Gültigkeitsdatum, nächster Prüftermin",
+   "blind": "Abschreibfehler"
+  },
+  "V17": {
+   "title": "Support",
+   "scene": "Bekommt nur die Nachricht „geht nicht“",
+   "asks": "Welche Version nutzt die Person?",
+   "proof": "Version und betroffenen Bildschirm sehen können",
+   "blind": "Wie viele sich nie melden"
+  },
+  "V18": {
+   "title": "Datenschutzverantwortliche Person",
+   "scene": "Wird gebeten: „Bitte löschen Sie meine Daten“",
+   "asks": "Was bleibt wo und wie lange?",
+   "proof": "Liste: was, wo, bis wann",
+   "blind": "Dass Kombinationen auch ohne Namen jemanden erkennbar machen"
+  },
+  "V19": {
+   "title": "Person, die Lizenzen und Rechte prüft",
+   "scene": "Der Urheber eines Materials meldet sich",
+   "asks": "Dürfen wir dieses Bild und dieses Paket nutzen?",
+   "proof": "Urheber, Quelle und Bedingungen je Material",
+   "blind": "Bedingungen für KI-Material"
+  },
+  "V20": {
+   "title": "Interne Prüfung vor der Einführung",
+   "scene": "Eine andere Abteilung möchte es nutzen",
+   "asks": "Gibt es Verbindungen nach außen, und wer betreut es?",
+   "proof": "Ziele, zuständige Person, Art der Updates",
+   "blind": "Verlangt schwere Verfahren für ein kleines Werkzeug"
+  },
+  "V21": {
+   "title": "Entwickler, der alles der KI überlässt",
+   "scene": "Die KI meldet „fertig“",
+   "asks": "Es läuft, aber kann ich erklären, warum?",
+   "proof": "Erklärung in eigenen Worten und Tests, die Fehler bemerken",
+   "blind": "Hält „es läuft“ für „es stimmt“"
+  },
+  "V22": {
+   "title": "Der nächste KI-Agent, der daran arbeitet",
+   "scene": "Beginnt ohne Kenntnis des früheren Gesprächs",
+   "asks": "Gibt es Anleitung und Prüfweg?",
+   "proof": "Anleitung, Prüfbefehle und was nicht angefasst werden darf",
+   "blind": "Füllt Ungeschriebenes mit plausiblen Vermutungen"
+  },
+  "V23": {
+   "title": "Nutzer, der mit dem Ergebnis über Geld oder Sicherheit entscheidet",
+   "scene": "Sieht das Ergebnis und bestellt sofort",
+   "asks": "Stimmt diese Zahl heute noch?",
+   "proof": "Rechengrundlage, Gültigkeitsdatum und wann sie nicht gilt",
+   "blind": "Kleingedrucktes"
+  },
+  "V24": {
+   "title": "Nutzer, dessen Daten beim Update verschwanden",
+   "scene": "Nach dem Update stehen die Einstellungen auf Standard",
+   "asks": "Wo sind die Einstellungen von gestern?",
+   "proof": "Dass die alten Daten noch da sind, und ein Hinweis darauf",
+   "blind": "Dass es keine eigene Kopie gab"
+  },
+  "V25": {
+   "title": "Externer Entwickler, der zum ersten Mal hilft",
+   "scene": "Hat einen Fehler gefunden und will eine Korrektur senden",
+   "asks": "Wie starte ich es, und wie schlage ich etwas vor?",
+   "proof": "Tests, die lokal bestehen, und der Weg für Beiträge",
+   "blind": "Warum der Autor abgelehnt hat"
+  },
+  "V26": {
+   "title": "Technische Person aus der Personalauswahl, die den Code als Arbeitsprobe liest",
+   "scene": "Sieht 10 Minuten in den Code und entscheidet über ein Gespräch",
+   "asks": "Ist ein Qualitätsverständnis erkennbar?",
+   "proof": "README, Tests, festgehaltene Entscheidungen",
+   "blind": "Wie sich die laufende App anfühlt"
+  },
+  "V27": {
+   "title": "Person, die die Technik gewählt hat (Architektur)",
+   "scene": "Erfährt, dass ein Paket nicht weiterentwickelt wird",
+   "asks": "Wann würden wir diese Technik aufgeben?",
+   "proof": "Grund, Alternativen und Ausstiegsbedingung",
+   "blind": "Schwächen der eigenen Wahl"
+  },
+  "V28": {
+   "title": "Person, die auf neue Technik wechseln will",
+   "scene": "Möchte das Framework ausprobieren, über das alle reden",
+   "asks": "Warum nicht etwas Neueres?",
+   "proof": "Aufwand des Wechsels und Zahlen zum Gewinn",
+   "blind": "Warum der heutige Aufbau so entstand"
+  },
+  "V29": {
+   "title": "Person, die die Technik nicht ändern will",
+   "scene": "Erhält einen Wechselvorschlag",
+   "asks": "Was wird besser, und wer behebt Fehler?",
+   "proof": "Vergleich nebeneinander und ein Rückweg",
+   "blind": "Der Tag, an dem der Support der heutigen Technik endet"
+  },
+  "V30": {
+   "title": "Nutzer mit altem Gerät und langsamer Verbindung",
+   "scene": "Öffnet es unterwegs, dann reißt das Netz ab",
+   "asks": "Kann ich so lange warten, und was passiert beim Abbruch?",
+   "proof": "Die Anzeigen beim Warten und beim Abbruch",
+   "blind": "Gibt der eigenen Verbindung die Schuld und meldet sich nicht"
+  },
+  "V31": {
+   "title": "UI-Designer",
+   "scene": "Soll einen Bildschirm ergänzen",
+   "asks": "Sieht Gleiches gleich aus?",
+   "proof": "Regeln für Farben, Schrift und Bausteine",
+   "blind": "Langsames Laden und lange Daten"
+  },
+  "V32": {
+   "title": "UX-Designer",
+   "scene": "Wird gefragt, warum die Nutzerzahl nicht wächst",
+   "asks": "Wer blieb wo hängen?",
+   "proof": "Notizen, wo drei Personen stockten",
+   "blind": "Zwänge der Ersteller und Kosten der Korrektur"
+  },
+  "V33": {
+   "title": "Nutzer mit Tastatur und Screenreader",
+   "scene": "Geht nur mit der Tab-Taste bis zur Bestellung",
+   "asks": "Komme ich ohne Maus bis ans Ende?",
+   "proof": "Sichtbare Position und benannte Eingabefelder",
+   "blind": "Kann den Inhalt von Videos und Grafiken nicht prüfen"
+  },
+  "V34": {
+   "title": "Nutzer, der versehentlich etwas gelöscht hat",
+   "scene": "Drückt in Eile den Knopf daneben",
+   "asks": "Kann ich das rückgängig machen?",
+   "proof": "Ein Knopf „Rückgängig“",
+   "blind": "Drückt bei Rückfragen „Ja“, ohne zu lesen"
+  },
+  "V35": {
+   "title": "Datenbankverantwortliche Person",
+   "scene": "Soll ein Feld ergänzen",
+   "asks": "Bleiben alle Daten nach der Änderung erhalten?",
+   "proof": "Schritte hin und zurück sowie Datum der letzten Wiederherstellung",
+   "blind": "Wie es auf dem Bildschirm aussieht"
+  },
+  "V36": {
+   "title": "Entwickler, der die API aufruft",
+   "scene": "Seit gestern schlagen die Aufrufe fehl",
+   "asks": "Wie werden Fehler gemeldet, und werden Änderungen angekündigt?",
+   "proof": "Antworten mit Fehlerart und ein Änderungsverlauf",
+   "blind": "Die Last auf der Gegenseite"
+  },
+  "V37": {
+   "title": "Jemand, der Nummern ändert, um fremde Daten zu sehen",
+   "scene": "Ändert eine Ziffer in der Nummer der eigenen Daten",
+   "asks": "Sehe ich mit anderer Nummer fremde Daten?",
+   "proof": "(Dass fremde Daten nicht geliefert werden)",
+   "blind": "—"
+  },
+  "V38": {
+   "title": "Person, die die KI in der App betreut",
+   "scene": "Erfährt von einer falschen KI-Antwort",
+   "asks": "Wie oft liegt sie falsch, und was kostet ein Aufruf?",
+   "proof": "Zahl richtiger Antworten auf eigene Aufgaben und Kosten pro Aufruf",
+   "blind": "Dass es auch ohne KI ginge"
+  },
+  "V39": {
+   "title": "Person, die die automatische Veröffentlichung baut",
+   "scene": "Veröffentlicht, wenn der Ersteller frei hat",
+   "asks": "Kann jeder mit denselben Schritten veröffentlichen?",
+   "proof": "Dass die Schritte automatisch laufen und bei Fehlern anhalten",
+   "blind": "Sieht nicht hinein, solange nichts anhält"
+  },
+  "V40": {
+   "title": "Person, die die Kosten trägt",
+   "scene": "Erhält eine fünfmal so hohe Rechnung wie im Vormonat",
+   "asks": "Was kostet es bei übermäßiger Nutzung?",
+   "proof": "Ein Limit und die Kosten pro Person",
+   "blind": "Vertrauen, das durch Sparen verloren geht"
+  },
+  "V41": {
+   "title": "Person, die nach einem Jahr Pakete aktualisiert",
+   "scene": "Updates eines Jahres haben sich angesammelt",
+   "asks": "Was geht beim Update kaputt, und woran merke ich es?",
+   "proof": "Liste der Updates und Tests, die es bemerken",
+   "blind": "Die Gefahr, nicht zu aktualisieren"
+  },
+  "V42": {
+   "title": "Person, die den Dienst einstellt",
+   "scene": "Kann nicht weitermachen und entscheidet zu schließen",
+   "asks": "Wie geben wir Daten zurück und löschen sie?",
+   "proof": "Exportweg, Termin der Ankündigung, Löschnachweis",
+   "blind": "Die wenigen, die es noch nutzen"
+  },
+  "V43": {
+   "title": "Prüfer im Store",
+   "scene": "Öffnet zum ersten Mal eine App ohne Erklärung",
+   "asks": "Wozu dienen diese Berechtigung und diese Daten?",
+   "proof": "Ein Testkonto für alle Bildschirme und Hinweise für die Prüfung",
+   "blind": "Der Nutzen auf lange Sicht"
+  },
+  "V44": {
+   "title": "PC-Nutzer, der zum ersten Mal installiert",
+   "scene": "Bei der Installation erscheint eine fremde Warnung",
+   "asks": "Darf ich das gefahrlos öffnen?",
+   "proof": "Der Name des Herstellers oder eine Erklärung der Warnung",
+   "blind": "Die Kosten auf Herstellerseite"
+  },
+  "V45": {
+   "title": "Nutzer mit neuem Gerät",
+   "scene": "Installiert dieselbe App auf dem neuen Gerät",
+   "asks": "Kommen meine Aufzeichnungen mit?",
+   "proof": "Schritte für Export und Import",
+   "blind": "Denkt erst beim Wechsel an eine Kopie"
+  },
+  "V46": {
+   "title": "Person, die Konto und Schlüssel allein verwaltet",
+   "scene": "Legt den Termin fest und sucht dann die Schritte",
+   "asks": "Was braucht Wartezeit, und was darf nie verloren gehen?",
+   "proof": "Rückwärts geplanter Zeitplan und Ort der Schlüsselkopien",
+   "blind": "Bauen macht mehr Spaß, Formalitäten kommen zuletzt"
+  },
+  "V47": {
+   "title": "Mobile-Frontend-Entwickler",
+   "scene": "Benutzt es im Gehen auf einem echten Telefon",
+   "asks": "Kann ich nach einer Unterbrechung weitermachen?",
+   "proof": "Nachweis mit Flugmodus und Unterbrechung",
+   "blind": "Hat es nur auf dem eigenen neuen Gerät probiert"
+  },
+  "V48": {
+   "title": "Person, die viel Design gesehen hat",
+   "scene": "Sieht täglich Dutzende neuer Apps",
+   "asks": "Erkenne ich die App ohne Logo?",
+   "proof": "Eine Farbe, Schrift oder Form aus dem Thema",
+   "blind": "Vertraute Muster können Neulingen helfen"
+  },
+  "V49": {
+   "title": "Person, die es zum ersten Mal öffnet",
+   "scene": "Öffnet in der Bahn einen empfohlenen Link",
+   "asks": "Was ist das, und was soll ich tun?",
+   "proof": "Ein Satz, der in drei Sekunden klar ist, und eine Sache zum Drücken",
+   "blind": "Die Mühe, die darin steckt"
+  },
+  "V50": {
+   "title": "Person, die auf einer Unterseite landet",
+   "scene": "Kommt über Suche oder geteilten Link, ohne die Startseite zu sehen",
+   "asks": "Wo bin ich, und was gibt es noch?",
+   "proof": "Überschrift und Weg zur Startseite",
+   "blind": "Dass die Erklärung auf einer anderen Seite steht"
+  },
+  "V51": {
+   "title": "Person, die den Namen wählt",
+   "scene": "Legt vor der Veröffentlichung Domain und Store-Namen fest",
+   "asks": "Ist der Name vergeben, und lässt er sich nach dem Hören tippen?",
+   "proof": "Nachweis der Prüfung in Suche, Stores und Marken",
+   "blind": "Sieht an einem Lieblingsnamen keine Mängel"
+  },
+  "V52": {
+   "title": "Person, die die Texte betreut",
+   "scene": "Soll ein Wort auf einem Knopf ändern",
+   "asks": "Nennen wir Gleiches gleich?",
+   "proof": "Wortliste und Meldung nach dem Drücken",
+   "blind": "Kürzt so stark, dass Neulinge es nicht verstehen"
+  }
+ },
+ "questions": {
+  "stage": {
+   "q": "In welchem Stand ist die App?",
+   "ja": [
+    "nur Idee (noch kein Code)",
+    "unfertig (noch niemandem gegeben)",
+    "fertig oder veröffentlicht"
+   ]
+  },
+  "scale": {
+   "q": "Wie viele Personen bauen sie?",
+   "ja": [
+    "eine",
+    "einige",
+    "Firma oder Organisation"
+   ]
+  },
+  "exposure": {
+   "q": "Wer kann sie nutzen?",
+   "ja": [
+    "nur ich",
+    "Kollegen oder Freunde",
+    "alle"
+   ]
+  },
+  "lifetime": {
+   "q": "Bleibt sie in Gebrauch?",
+   "ja": [
+    "Prototyp, wird weggeworfen",
+    "wird genutzt und gepflegt"
+   ]
+  },
+  "platform": {
+   "q": "Wo läuft sie?",
+   "ja": [
+    "Browser",
+    "PC-App",
+    "Handy-App",
+    "Server",
+    "Kommandozeile"
+   ]
+  },
+  "os": {
+   "q": "Für welche Systeme (Handy- und PC-Apps)?",
+   "ja": [
+    "iPhone, iPad",
+    "Android",
+    "Windows",
+    "Mac",
+    "Linux"
+   ]
+  },
+  "stores_data": {
+   "q": "Speichert sie Daten der Nutzer?",
+   "ja": [
+    "nein",
+    "auf dem Gerät",
+    "auf einem Server"
+   ]
+  },
+  "personal_data": {
+   "q": "Verarbeitet sie personenbezogene Daten?",
+   "ja": [
+    "ja",
+    "nein"
+   ]
+  },
+  "decision": {
+   "q": "Dienen Ergebnisse für Entscheidungen zu Geld, Sicherheit oder Arbeit?",
+   "ja": [
+    "ja",
+    "nein"
+   ]
+  },
+  "dated_data": {
+   "q": "Enthält sie Daten, die veralten, etwa Preise oder Normwerte?",
+   "ja": [
+    "ja",
+    "nein"
+   ]
+  },
+  "external_assets": {
+   "q": "Nutzt sie Bilder, 3D, Ton, Texte oder Daten von anderen oder von KI?",
+   "ja": [
+    "ja",
+    "nein"
+   ]
+  },
+  "ai_written": {
+   "q": "Wie viel vom Code hat eine KI geschrieben?",
+   "ja": [
+    "nichts",
+    "einen Teil",
+    "das meiste"
+   ]
+  },
+  "oss": {
+   "q": "Veröffentlichen Sie den Code, damit andere ihn nutzen?",
+   "ja": [
+    "ja",
+    "nein"
+   ]
+  },
+  "portfolio": {
+   "q": "Zeigen Sie sie als Arbeitsprobe?",
+   "ja": [
+    "ja",
+    "nein"
+   ]
+  },
+  "accounts": {
+   "q": "Melden sich Nutzer an?",
+   "ja": [
+    "ja",
+    "nein"
+   ]
+  },
+  "ai_feature": {
+   "q": "Ruft die App selbst eine KI auf?",
+   "ja": [
+    "ja",
+    "nein"
+   ]
+  }
+ },
+ "core": {
+  "who": "Wer hat das Problem, und in welcher Situation?",
+  "instead": "Was nutzt diese Person heute stattdessen?",
+  "flow": "Wenn Sie nur einen Ablauf von Anfang bis Ende wählen: welchen?",
+  "not_doing": "Was enthält die erste Version nicht?",
+  "check": "Woran erkennen Sie, dass es geholfen hat?",
+  "stop_when": "Was müsste geschehen, damit Sie aufhören oder neu anfangen?"
+ },
+ "concept": {
+  "D23": {
+   "q": "Warum diese Technik und Form (Web, Handy, PC), und was sind die Alternativen?",
+   "later": "Fast alles muss neu gebaut werden",
+   "hint": "Drei Dinge vergleichen: Geräte der Nutzer, nötige Funktionen, ob Sie es selbst reparieren können"
+  },
+  "D18": {
+   "q": "Liegen Daten auf dem Gerät, auf einem Server oder gar nicht?",
+   "later": "Die Daten aller Nutzer müssen umziehen",
+   "hint": "Zuerst prüfen, ob „gar nicht“ oder „auf dem Gerät“ genügt"
+  },
+  "D34": {
+   "q": "Ist eine Anmeldung wirklich nötig? Wenn ja, wer darf was sehen?",
+   "later": "Alle Bildschirme und der Speicher müssen überarbeitet werden",
+   "hint": "Prüfen, ob eine erste Version ohne Anmeldung den Nutzen zeigen kann"
+  },
+  "D52": {
+   "q": "Wie weit lassen sich die erhobenen personenbezogenen Daten verringern?",
+   "later": "Einmal erhoben, müssen sie dauerhaft geschützt, erklärt und gelöscht werden",
+   "hint": "Alles weglassen, ohne das es auch geht"
+  },
+  "D53": {
+   "q": "Soll es ohne Verbindung funktionieren?",
+   "later": "Speicher und Abgleich ändern sich von Grund auf",
+   "hint": "Bei Nutzung draußen oder unterwegs zuerst entscheiden"
+  },
+  "D44": {
+   "q": "Wem schadet es wie, wenn die KI irrt? Was darf ein Aufruf kosten?",
+   "later": "Je mehr Nutzung, desto mehr Verlust an Geld oder Vertrauen",
+   "hint": "Auch mit einer Lösung ohne KI vergleichen"
+  },
+  "D60": {
+   "q": "Wie viele Bildschirme und Klicks sind es vom Öffnen bis zum Ziel?",
+   "later": "Fast alle Verbindungen zwischen den Bildschirmen müssen geändert werden",
+   "hint": "Kästen und Pfeile auf Papier zeichnen. Höchstens drei Verzweigungen anstreben (Annahme)"
+  },
+  "D62": {
+   "q": "Ist der Name unverwechselbar und nach einmaligem Hören zu tippen?",
+   "later": "Nach der Veröffentlichung ändern Sie Suche, Domain und Store",
+   "hint": "Drei Vorschläge in Suche, Stores und Marken prüfen, dann wählen"
+  },
+  "D48": {
+   "q": "Gibt es 12 Personen für den Test vor der Veröffentlichung?",
+   "later": "Nach der Fertigstellung warten Sie zwei Wochen oder länger",
+   "hint": "Ob es gilt, hängt vom Anlagedatum des persönlichen Kontos ab. Auf der offiziellen Seite prüfen"
+  },
+  "D46": {
+   "q": "Sind Store-Anmeldung, Jahresgebühr und Prüfdauer eingeplant?",
+   "later": "Den Termin bestimmen Sie nicht mehr selbst",
+   "hint": "Beträge und Dauer ändern sich, deshalb auf der offiziellen Seite prüfen"
+  },
+  "D49": {
+   "q": "Warnung bei der Installation: Signatur bezahlen oder erklären?",
+   "later": "Nach dem Verteilen heißt es: „Da steht gefährlich“",
+   "hint": "Bei Bekannten kann eine Erklärung genügen"
+  },
+  "D41": {
+   "q": "Was können Sie bei 100-mal so vielen Nutzern pro Monat zahlen?",
+   "later": "Sie merken es an der Rechnung",
+   "hint": "Einen Hoster mit einstellbarem Limit wählen"
+  },
+  "D1": {
+   "q": "Womit vergleichen Sie, ob die Ergebnisse stimmen (drei bekannte Beispiele)?",
+   "later": "Niemand merkt, dass es falsch ist",
+   "hint": "Handrechnung, offizielle Tabelle oder ein vorhandenes Werkzeug"
+  },
+  "D19": {
+   "q": "Wer korrigiert wann, wenn sich Preise oder Normen ändern?",
+   "later": "Alte Werte bleiben in Gebrauch",
+   "hint": "Wenn das niemand kann, ohne diese Daten entwerfen"
+  },
+  "D14": {
+   "q": "Woher kommen Bilder, Ton, Texte und Daten, und zu welchen Bedingungen?",
+   "later": "Kurz vor der Veröffentlichung wird ersetzt",
+   "hint": "Bei jeder Verwendung Urheber, Quelle und Bedingungen in einer Zeile notieren"
+  },
+  "D47": {
+   "q": "Sind Berechtigungen wie Kamera oder Standort wirklich nötig?",
+   "later": "Manche lehnen ab, und die Prüfung fragt nach dem Grund",
+   "hint": "Prüfen, ob Foto auswählen oder Ort eintippen genügt"
+  },
+  "D55": {
+   "q": "Was aus dem Thema prägt das Aussehen (Farbe, Schrift oder Form)?",
+   "later": "Es wirkt schon gesehen, und später muss jeder Bildschirm geändert werden",
+   "hint": "An Werkzeuge, Materialien, Orte und Papiere des Themas denken. Wer nur „sauber“ oder „modern“ verlangt, bekommt von einer KI leicht bekannte Vorlagen"
+  },
+  "D31": {
+   "q": "Welche drei Personen können es vor dem Bauen auf Papier ausprobieren?",
+   "later": "Erst nach dem Bauen zeigt sich, warum es niemand nutzt",
+   "hint": "Freunde sind in Ordnung, aber mindestens eine Person sollte das Problem wirklich haben"
+  },
+  "D43": {
+   "q": "Wie geben Sie den Nutzern ihre Daten zurück, wenn Sie aufhören?",
+   "later": "Sie wollen aufhören, können aber nicht",
+   "hint": "Schon in der ersten Version eine Exportfunktion vorsehen"
+  }
+ },
+ "frame": [
+  [
+   "# アプリ開発の審査：<x>$",
+   "# Prüfung der App-Entwicklung: \\1"
+  ],
+  [
+   "# 審査の詳細：<x>$",
+   "# Einzelheiten der Prüfung: \\1"
+  ],
+  [
+   "問題 <n>件、合格 <n>件、**未確認 <n>件**、直さないと決めたもの <n>件、対象外 <n>件。",
+   "Probleme: \\1, bestanden: \\2, **nicht geprüft: \\3**, bewusst belassen: \\4, nicht zutreffend: \\5."
+  ],
+  [
+   "作りかけとして見たので、<n>件は公開前に回した。",
+   " Als unfertig geprüft; auf die Zeit vor der Veröffentlichung verschoben: \\1."
+  ],
+  [
+   "**<x>だけを見た報告。**",
+   "**Dieser Bericht umfasst nur: \\1.**"
+  ],
+  [
+   "範囲の外に、公開を止めるものが<n>件ある：",
+   " Außerhalb dieses Bereichs, blockiert die Veröffentlichung (\\1): "
+  ],
+  [
+   "## 先に直す3つ",
+   "## Diese drei zuerst korrigieren"
+  ],
+  [
+   "**公開を止める**と付いたものは、直すまで出さない。",
+   "Nicht veröffentlichen, bis die mit **Blockiert die Veröffentlichung** markierten Punkte behoben sind."
+  ],
+  [
+   "**公開を止める**：",
+   "**Blockiert die Veröffentlichung**: "
+  ],
+  [
+   "手間：中",
+   "Aufwand: mittel"
+  ],
+  [
+   "手間：小",
+   "Aufwand: klein"
+  ],
+  [
+   "事実（自動）：",
+   "Befund (automatisch): "
+  ],
+  [
+   "事実（手で確認）：",
+   "Befund (von Hand geprüft): "
+  ],
+  [
+   "事実（壊して確認）：",
+   "Befund (durch Beschädigen geprüft): "
+  ],
+  [
+   "放っておくと：",
+   "Wenn es bleibt: "
+  ],
+  [
+   "狙ってくる人：",
+   "Wer es ausnutzen würde: "
+  ],
+  [
+   "最初に困る人：",
+   "Zuerst betroffen: "
+  ],
+  [
+   "困る人：",
+   "Betroffene: "
+  ],
+  [
+   "直し方：",
+   "Korrektur: "
+  ],
+  [
+   "順番の確かさ：4通りの数え方のうち<n>通りで上位5件",
+   "Wie sicher die Reihenfolge ist: in \\1 von 4 Zählweisen unter den ersten fünf"
+  ],
+  [
+   "調べた範囲では見つからなかった。「問題がない」ではない。未確認の一覧を見る。",
+   "Im geprüften Bereich wurde nichts gefunden. Das heißt nicht, dass es keine Probleme gibt. Siehe die Liste der nicht geprüften Punkte."
+  ],
+  [
+   "## 次に自分で確かめる3つ",
+   "## Diese drei als Nächstes selbst prüfen"
+  ],
+  [
+   "確かめ方：",
+   "So prüfen: "
+  ],
+  [
+   "## 構想で決めたことと、今の実物",
+   "## Entscheidungen aus der Ideenphase und die heutige App"
+  ],
+  [
+   "→ **食い違いの疑い**：",
+   " → **mögliche Abweichung**: "
+  ],
+  [
+   "→ 調べた範囲では食い違いなし",
+   " → im geprüften Bereich keine Abweichung"
+  ],
+  [
+   "→ まだ確かめていない",
+   " → noch nicht geprüft"
+  ],
+  [
+   "→ この条件では対象外",
+   " → hier nicht zutreffend"
+  ],
+  [
+   "## 公開前に見ること",
+   "## Vor der Veröffentlichung ansehen"
+  ],
+  [
+   "作りかけなので、<n>件は後に回した：",
+   "Die App ist unfertig, deshalb auf später verschoben (\\1): "
+  ],
+  [
+   "## 決めてほしいこと",
+   "## Ihre Entscheidungen"
+  ],
+  [
+   "（同意済み）",
+   "(vereinbart) "
+  ],
+  [
+   "**（未確認）**",
+   "**(nicht bestätigt)** "
+  ],
+  [
+   "。違っていたら：",
+   ". Falls das nicht stimmt: "
+  ],
+  [
+   "未回答の質問が<n>つ。答えると、座る人と対象が変わる：",
+   "Offene Fragen: \\1. Die Antworten ändern, welche Personas und Befunde gelten: "
+  ],
+  [
+   "：自動の結果（",
+   ": Das automatische Ergebnis ("
+  ],
+  [
+   "）を、手の確認（",
+   ") wurde durch die Prüfung von Hand ersetzt ("
+  ],
+  [
+   "）で置き換えた",
+   ")"
+  ],
+  [
+   "記録なし。審査では必ず何かを代わりに決めている。notes.json に書く",
+   "Nichts festgehalten. Eine Prüfung entscheidet immer etwas für Sie; in notes.json eintragen"
+  ],
+  [
+   "## 段階ごとの結果",
+   "## Ergebnisse nach Stufe"
+  ],
+  [
+   "●は問題、？は未確認（問題なしではない）、○は調べて見つからなかったもの。",
+   "● ist ein Problem, ? wurde nicht geprüft (heißt nicht „kein Problem“), ○ wurde geprüft und nicht gefunden."
+  ],
+  [
+   "- ？ ",
+   "- ? "
+  ],
+  [
+   "見つからなかった問題：<n>件（",
+   "Nicht gefundene Probleme: \\1 ("
+  ],
+  [
+   "このアプリには当てはまらない",
+   "Trifft auf diese App nicht zu"
+  ],
+  [
+   "## 直さないと決めたもの",
+   "## Bewusst belassen"
+  ],
+  [
+   "。見直す日：",
+   ". Erneut prüfen am: "
+  ],
+  [
+   "## 作り方と限界",
+   "## Vorgehen und Grenzen"
+  ],
+  [
+   "、測った日 ",
+   ", gemessen am "
+  ],
+  [
+   "、対象の版 ",
+   ", geprüfte Version: "
+  ],
+  [
+   "、脆弱性の問い合わせ あり",
+   ", Schwachstellenabfrage: ja"
+  ],
+  [
+   "、脆弱性の問い合わせ なし",
+   ", Schwachstellenabfrage: nein"
+  ],
+  [
+   "不明",
+   "unbekannt"
+  ],
+  [
+   "（未保存の変更あり）",
+   " (mit nicht eingecheckten Änderungen)"
+  ],
+  [
+   "「自動」は決まった書き方を探しただけ、「手で確認」は人か AI が見た、「壊して確認」は実際に動かした",
+   "„Automatisch“ sucht nur feste Muster; „von Hand geprüft“ heißt, ein Mensch oder eine KI hat nachgesehen; „durch Beschädigen geprüft“ heißt, die Tests liefen wirklich"
+  ],
+  [
+   "「公開を止める」、待ち時間や費用がかかるもの、残りの順。残りは仮定の重みで並べた目安。人物像は実際の利用者や専門家の代わりではない",
+   "Reihenfolge: was die Veröffentlichung blockiert, dann was Wartezeit oder Geld kostet, dann der Rest. Der Rest ist nach angenommenen Gewichten geordnet. Personas ersetzen weder echte Nutzer noch Fachleute"
+  ],
+  [
+   "すべての根拠・直し方・人物像は `<x>` にある",
+   "Alle Belege, Korrekturen und Personas stehen in `\\1`"
+  ],
+  [
+   "## 問題$",
+   "## Probleme"
+  ],
+  [
+   "、点 <n>",
+   ", Punkte \\1"
+  ],
+  [
+   "この条件では、座っている人がいない",
+   "unter diesen Bedingungen niemand"
+  ],
+  [
+   "- なし$",
+   "- Keine"
+  ],
+  [
+   "## 未確認の調べ方",
+   "## So prüfen Sie die offenen Punkte"
+  ],
+  [
+   "## 合格と、合格が示していないこと",
+   "## Bestanden, und was das nicht zeigt"
+  ],
+  [
+   "）は見つからない（自動）：",
+   "): nicht gefunden (automatisch): "
+  ],
+  [
+   "）は見つからない（手で確認）：",
+   "): nicht gefunden (von Hand geprüft): "
+  ],
+  [
+   "）は見つからない（壊して確認）：",
+   "): nicht gefunden (durch Beschädigen geprüft): "
+  ],
+  [
+   "。示していないこと：",
+   ". Zeigt nicht: "
+  ],
+  [
+   "## 予想と結果",
+   "## Erwartungen und Ergebnisse"
+  ],
+  [
+   "）：見つかった。予想した人：",
+   "): gefunden. Erwartet von: "
+  ],
+  [
+   "）：なかった。予想した人：",
+   "): nicht gefunden. Erwartet von: "
+  ],
+  [
+   "）：**未確認**。予想した人：",
+   "): **nicht geprüft**. Erwartet von: "
+  ],
+  [
+   "）：対象外。予想した人：",
+   "): nicht zutreffend. Erwartet von: "
+  ],
+  [
+   "、理由：",
+   ", Grund: "
+  ],
+  [
+   "予想していなかった問題：なし",
+   "Nicht erwartete Probleme: keine"
+  ],
+  [
+   "予想していなかった問題：",
+   "Nicht erwartete Probleme: "
+  ],
+  [
+   "記録なし。測る前の予想がないと、この結果への「やっぱり」は当てにならない。",
+   "Nichts festgehalten. Ohne Erwartungen vor der Messung ist ein „Wusste ich doch“ nicht verlässlich."
+  ],
+  [
+   "## 代わりに決めたこと",
+   "## Für Sie entschieden"
+  ],
+  [
+   "。ほかの選び方：",
+   ". Alternative: "
+  ],
+  [
+   "- 記録なし$",
+   "- Nichts festgehalten"
+  ],
+  [
+   "## 手での確かめ直し",
+   "## Von Hand nachgeprüft"
+  ],
+  [
+   "- 一致：",
+   "- Stimmt überein: "
+  ],
+  [
+   "- **不一致**：",
+   "- **Weicht ab**: "
+  ],
+  [
+   "- **未実施**：",
+   "- **Nicht durchgeführt**: "
+  ],
+  [
+   "。確かめ方：",
+   ". Wie: "
+  ],
+  [
+   "。見えたもの：",
+   ". Gesehen: "
+  ],
+  [
+   "記録なし。合格した項目も1つ含めて、3件以上を手で確かめる。",
+   "Nichts festgehalten. Mindestens drei von Hand prüfen, darunter einen bestandenen Punkt."
+  ],
+  [
+   "## 座った人物像",
+   "## Beteiligte Personas"
+  ],
+  [
+   "（重み <n>）：",
+   " (Gewicht \\1): "
+  ],
+  [
+   "。聞くこと：",
+   ". Fragt: "
+  ],
+  [
+   "。納得する証拠：",
+   ". Überzeugt durch: "
+  ],
+  [
+   "。見落としがちなこと：",
+   ". Übersieht leicht: "
+  ],
+  [
+   "座らなかった人物像：<n>人。",
+   "Nicht beteiligte Personas: \\1."
+  ],
+  [
+   "## 対象外",
+   "## Nicht zutreffend"
+  ],
+  [
+   "未回答：",
+   "nicht beantwortet: "
+  ],
+  [
+   "このアプリの条件では対象外",
+   "gilt unter den Bedingungen dieser App nicht"
+  ],
+  [
+   "テストがない。先に D1 を直す",
+   "keine Tests vorhanden; zuerst D1 korrigieren"
+  ],
+  [
+   "テストがあれば mutate_check.py で壊してみる",
+   "falls es Tests gibt, den Code mit mutate_check.py beschädigen"
+  ],
+  [
+   "点は「重さ × 困る人の重みの和」。重さ、重み、基準値（<x>）は仮定",
+   "Punkte = Schwere × Summe der Gewichte der Betroffenen. Schwere, Gewichte und Schwellen (\\1) sind Annahmen"
+  ],
+  [
+   "答えた質問：",
+   "Beantwortete Fragen: "
+  ],
+  [
+   "問題<n>、合格<n>、未確認<n>、対象外<n>、人物像<n> -> <x>、<x>$",
+   "Probleme \\1, bestanden \\2, nicht geprüft \\3, nicht zutreffend \\4, Personas \\5 -> \\6, \\7"
+  ],
+  [
+   "選ぶ（言語・部品・環境の選び方）",
+   "Technik (Sprache, Pakete, Umgebung)"
+  ],
+  [
+   "画面（フロントエンド）",
+   "Frontend"
+  ],
+  [
+   "使い勝手（UI・UX・導線）",
+   "Bedienung (UI, UX, Navigation)"
+  ],
+  [
+   "見た目と名前（デザインと言葉）",
+   "Aussehen und Namen (Design und Wortwahl)"
+  ],
+  [
+   "裏側（バックエンドとデータ）",
+   "Backend und Daten"
+  ],
+  [
+   "確かめる（テストと検査）",
+   "Tests (Tests und Prüfungen)"
+  ],
+  [
+   "公開（デプロイと運用）",
+   "Veröffentlichung (Bereitstellung und Betrieb)"
+  ],
+  [
+   "保守（直しながら使い続ける）",
+   "Pflege (in Gebrauch halten)"
+  ],
+  [
+   "権利と安全（部品・素材・個人情報・攻撃）",
+   "Rechte und Sicherheit (Pakete, Material, persönliche Daten, Angriffe)"
+  ],
+  [
+   "・選ぶ",
+   ", Technik"
+  ],
+  [
+   "・画面",
+   ", Frontend"
+  ],
+  [
+   "・使い勝手",
+   ", Bedienung"
+  ],
+  [
+   "・見た目と名前",
+   ", Aussehen und Namen"
+  ],
+  [
+   "・裏側",
+   ", Backend"
+  ],
+  [
+   "・確かめる",
+   ", Tests"
+  ],
+  [
+   "・公開",
+   ", Veröffentlichung"
+  ],
+  [
+   "・保守",
+   ", Pflege"
+  ],
+  [
+   "・権利と安全",
+   ", Rechte und Sicherheit"
+  ],
+  [
+   "選ぶ",
+   "Technik"
+  ],
+  [
+   "画面",
+   "Frontend"
+  ],
+  [
+   "使い勝手",
+   "Bedienung"
+  ],
+  [
+   "見た目と名前",
+   "Aussehen und Namen"
+  ],
+  [
+   "裏側",
+   "Backend"
+  ],
+  [
+   "確かめる",
+   "Tests"
+  ],
+  [
+   "公開",
+   "Veröffentlichung"
+  ],
+  [
+   "保守",
+   "Pflege"
+  ],
+  [
+   "権利と安全",
+   "Rechte und Sicherheit"
+  ],
+  [
+   "# 構想の点検：名前はまだない",
+   "# Prüfung der Idee: noch kein Name"
+  ],
+  [
+   "# 構想の点検：",
+   "# Prüfung der Idee: "
+  ],
+  [
+   "構想の芯は6つのうち<n>つ、作る前の問いは<n>件のうち<n>件が決まっている。",
+   "Bisher entschieden: \\1 von 6 Kernpunkten und \\3 von \\2 Fragen vor dem Bauen."
+  ],
+  [
+   "## まず決める：構想の芯",
+   "## Zuerst entscheiden: der Kern der Idee"
+  ],
+  [
+   "ここが空いたまま細かい設計に進むと、作り終えてから使われない理由に気づく。",
+   "Wer bei offenen Kernpunkten ins Detail geht, merkt erst nach dem Bauen, warum es niemand nutzt."
+  ],
+  [
+   "## 先に答えてほしいこと",
+   "## Bitte zuerst beantworten"
+  ],
+  [
+   "答えによって、決めることが増えたり減ったりする。",
+   "Je nach Antwort kommen Entscheidungen hinzu oder fallen weg."
+  ],
+  [
+   "## 次に決める3つ",
+   "## Diese drei als Nächstes entscheiden"
+  ],
+  [
+   "（後から変えにくい）",
+   " (später schwer zu ändern)"
+  ],
+  [
+   "（待ち時間・費用）",
+   " (Wartezeit oder Kosten)"
+  ],
+  [
+   "（最初の版の前に）",
+   " (vor der ersten Version)"
+  ],
+  [
+   "後からだと：",
+   "Bei später Entscheidung: "
+  ],
+  [
+   "考え方：",
+   "Denkanstoß: "
+  ],
+  [
+   "作る前の問いは、すべて答えがある。答えが正しいかは、まだ確かめていない。",
+   "Alle Fragen vor dem Bauen sind beantwortet. Ob die Antworten stimmen, ist nicht geprüft."
+  ],
+  [
+   "## 最初の版",
+   "## Erste Version"
+  ],
+  [
+   "通す流れ：",
+   "Der eine Ablauf: "
+  ],
+  [
+   "作らないもの：",
+   "Nicht enthalten: "
+  ],
+  [
+   "（まだ）",
+   " (offen)"
+  ],
+  [
+   "この1本が動くまで、ほかの機能は足さない",
+   "Nichts anderes ergänzen, bis dieser eine Ablauf funktioniert"
+  ],
+  [
+   "## 先に始める準備",
+   "## Früh zu beginnende Vorbereitungen"
+  ],
+  [
+   "（決めた：",
+   " (entschieden: "
+  ],
+  [
+   "上の3つに入れた",
+   "In den drei Punkten oben enthalten"
+  ],
+  [
+   "待ち時間や費用がかかるものは、今の答えの範囲では見つからない",
+   "Nach den bisherigen Antworten nichts mit Wartezeit oder Kosten gefunden"
+  ],
+  [
+   "## その後でよい問い",
+   "## Fragen, die warten können"
+  ],
+  [
+   "## 決めたこと",
+   "## Entschieden"
+  ],
+  [
+   "## この点検の限界",
+   "## Grenzen dieser Prüfung"
+  ],
+  [
+   "、構想の段階。測った物はないので、合否も点もない",
+   ", Ideenphase. Es wurde nichts gemessen, daher kein Bestanden, Durchgefallen oder Punktwert"
+  ],
+  [
+   "使う人がいるか、売れるかは、ここではわからない。使う人は persona-builder、事業は persona-biz で見る",
+   "Ob es jemand nutzt oder kauft, zeigt das nicht. Für Nutzer persona-builder, für das Geschäft persona-biz verwenden"
+  ],
+  [
+   "ストアや署名の決まりと金額は変わる。公式のページで確かめる",
+   "Regeln und Preise für Stores und Signaturen ändern sich. Auf den offiziellen Seiten prüfen"
+  ],
+  [
+   "作り始めるかどうかは、持ち主が決める",
+   "Ob gebaut wird, entscheidet der Eigentümer"
+  ],
+  [
+   "まだ決まっていない問い<n>件 ->",
+   "Offene Fragen: \\1 ->"
+  ],
+  [
+   "profile の誤り：",
+   "Fehler im Profil:"
+  ],
+  [
+   "idea の誤り：",
+   "Fehler in der Ideendatei:"
+  ],
+  [
+   ": 知らない項目",
+   ": unbekannter Eintrag"
+  ],
+  [
+   ": 構想の問いにない判定",
+   ": keine der Fragen zur Idee"
+  ],
+  [
+   " は使えない。使える値 ",
+   " ist nicht möglich. Mögliche Werte: "
+  ],
+  [
+   "知らない判定がある：",
+   "Unbekannter Befund: "
+  ],
+  [
+   "notes の予想に知らない判定がある：",
+   "Unbekannter Befund in den Erwartungen in notes: "
+  ],
+  [
+   ": hit（true / false）と evidence が要る",
+   ": braucht hit (true / false) und evidence"
+  ],
+  [
+   "構想の段階では測る物がない。plan.py を使う",
+   "In der Ideenphase gibt es nichts zu messen. plan.py verwenden"
+  ],
+  [
+   "--only に知らない段階がある。使えるもの：design、",
+   "Unbekannte Stufe in --only. Möglich: design, "
+  ],
+  [
+   " はもうある。上書きしない",
+   " existiert bereits und wird nicht überschrieben"
+  ],
+  [
+   "<n>ファイル：見つかった<n>、合格<n>、調べられず<n>、関係なし<n> ->",
+   "\\1 Dateien: gefunden \\2, bestanden \\3, nicht prüfbar \\4, nicht relevant \\5 ->"
+  ],
+  [
+   ": フォルダがない",
+   ": Ordner nicht gefunden"
+  ],
+  [
+   "説明らしい文：",
+   "möglicher Hinweis in: "
+  ],
+  [
+   "通信についての説明は見つからない",
+   "kein Hinweis dazu gefunden"
+  ],
+  [
+   "mutations が空",
+   "die Liste der Beschädigungen ist leer"
+  ],
+  [
+   "テストを実行できない：",
+   "Die Tests lassen sich nicht ausführen: "
+  ],
+  [
+   "壊す前のテストが通らない。先に直す。",
+   "Die Tests schlagen schon ohne Beschädigung fehl. Zuerst beheben."
+  ],
+  [
+   ": 写しの中にない",
+   ": nicht in der Kopie"
+  ],
+  [
+   ": old が <x> に<n>回出てくる。1回だけ出る文にする",
+   ": „old“ kommt in \\1 \\2-mal vor. Text wählen, der genau einmal vorkommt"
+  ]
+ ],
+ "evidence": [
+  [
+   " ほか<n>件",
+   " und \\1 weitere"
+  ],
+  [
+   "計算・判定のファイルを名前から見つけられなかった。--logic で指定する",
+   "anhand der Namen wurden keine Dateien für Berechnungen oder Entscheidungen erkannt; mit --logic angeben"
+  ],
+  [
+   "テスト用のファイルは<n>件。中心部分<n>件のうち<n>件は、テストに名前が出てこない：",
+   "Testdateien: \\1; von \\2 Kerndateien kommen \\3 in keinem Test vor: "
+  ],
+  [
+   "中心部分<n>件すべての名前がテストに出てくる",
+   "alle \\1 Kerndateien kommen in den Tests vor"
+  ],
+  [
+   "自動実行の設定：",
+   "Automatisierung eingerichtet: "
+  ],
+  [
+   "リポジトリの中に自動実行の設定がない（公開先の画面で設定したビルドは見えない）",
+   "keine Automatisierung im Repository (in der Oberfläche des Hosters eingerichtete Builds sind nicht sichtbar)"
+  ],
+  [
+   "（lock なし）",
+   " (keine Lock-Datei)"
+  ],
+  [
+   "固定されていない：",
+   "nicht festgelegt: "
+  ],
+  [
+   "固定されている（",
+   "festgelegt ("
+  ],
+  [
+   "部品の一覧ファイルが見つからない（部品なし、または未対応の形式）",
+   "keine Paketliste gefunden (keine Pakete oder nicht unterstütztes Format)"
+  ],
+  [
+   "候補<n>件（値は書かない）：",
+   "Kandidaten: \\1 (Werte werden nicht gezeigt): "
+  ],
+  [
+   "<n>ファイルに、決まった形の鍵は見つからない",
+   "keine Schlüssel bekannter Form in \\1 Dateien"
+  ],
+  [
+   "（.env がそのまま入っている）",
+   " (.env ist eingecheckt)"
+  ],
+  [
+   "（署名の鍵のファイル）",
+   " (Datei mit Signaturschlüssel)"
+  ],
+  [
+   "AWS のキー",
+   "AWS-Schlüssel"
+  ],
+  [
+   "GitHub のトークン",
+   "GitHub-Token"
+  ],
+  [
+   "秘密鍵",
+   "privater Schlüssel"
+  ],
+  [
+   "Google のキー",
+   "Google-Schlüssel"
+  ],
+  [
+   "Slack のトークン",
+   "Slack-Token"
+  ],
+  [
+   "Stripe の本番キー",
+   "Stripe-Live-Schlüssel"
+  ],
+  [
+   "AI サービスのキー",
+   "Schlüssel eines KI-Dienstes"
+  ],
+  [
+   "値の入ったパスワード",
+   "Passwort mit Wert"
+  ],
+  [
+   "全アドレスで待ち受け",
+   "lauscht auf allen Adressen"
+  ],
+  [
+   "証明書の確認を切る",
+   "Zertifikatsprüfung abgeschaltet"
+  ],
+  [
+   "README がない",
+   "keine README vorhanden"
+  ],
+  [
+   "（package.json にない）",
+   " (nicht in package.json)"
+  ],
+  [
+   "（ファイルがない）",
+   " (Datei fehlt)"
+  ],
+  [
+   "README にあるのに存在しない：",
+   "in der README genannt, aber nicht vorhanden: "
+  ],
+  [
+   "README に、動かすためのコマンドが見つからない",
+   "die README enthält keinen Befehl zum Starten"
+  ],
+  [
+   "README のコマンドは、名前を確かめた範囲では存在する",
+   "die Befehle der README existieren, soweit die Namen geprüft wurden"
+  ],
+  [
+   "<n>行超：",
+   "über \\1 Zeilen: "
+  ],
+  [
+   "（<n>行）",
+   " (\\1 Zeilen)"
+  ],
+  [
+   "<n>行を超えるファイルはない（<n>件中）",
+   "keine Datei über \\1 Zeilen (von \\2 Dateien)"
+  ],
+  [
+   "変更した人は（AI を除いて）<n>人",
+   "Personen mit Änderungen (ohne KI): \\1"
+  ],
+  [
+   "（履歴の一部だけ）",
+   " (nur ein Teil des Verlaufs)"
+  ],
+  [
+   "、設計の説明は<n>件（",
+   "; Dokumente zum Entwurf: \\1 ("
+  ],
+  [
+   "、設計の説明はREADME 以外に見つからない",
+   "; außer der README keine Dokumente zum Entwurf"
+  ],
+  [
+   "<n>件の変更のうち<n>件（<n>%）は、件名だけで理由がわからない",
+   "von \\1 Änderungen haben \\2 (\\3 %) nur einen Titel ohne erkennbaren Grund"
+  ],
+  [
+   "<n>件の変更（履歴の一部だけ）のうち<n>件（<n>%）は、件名だけで理由がわからない",
+   "von \\1 Änderungen (nur ein Teil des Verlaufs) haben \\2 (\\3 %) nur einen Titel ohne erkennbaren Grund"
+  ],
+  [
+   "。例：",
+   ". Beispiele: "
+  ],
+  [
+   "git の履歴が読めない",
+   "der Git-Verlauf ist nicht lesbar"
+  ],
+  [
+   "変更履歴 なし、タグ <n>件",
+   "Änderungsverlauf: keiner, Tags: \\1"
+  ],
+  [
+   "変更履歴 ",
+   "Änderungsverlauf: "
+  ],
+  [
+   "、タグ <n>件",
+   ", Tags: \\1"
+  ],
+  [
+   "、package.json の版 ",
+   ", Version in package.json: "
+  ],
+  [
+   "、package.json は ",
+   ", package.json nennt "
+  ],
+  [
+   "公開しない設定（UNLICENSED / private）",
+   "als nicht öffentlich eingestellt (UNLICENSED / private)"
+  ],
+  [
+   "LICENSE ファイルがないのに、package.json には <x> と書いてある",
+   "keine LICENSE-Datei, aber package.json nennt \\1"
+  ],
+  [
+   "LICENSE ファイルがない",
+   "keine LICENSE-Datei vorhanden"
+  ],
+  [
+   "外部の<n>か所を読み込む：",
+   "lädt von externen Adressen (\\1): "
+  ],
+  [
+   "。説明らしい文：",
+   ". Möglicher Hinweis in: "
+  ],
+  [
+   "。通信についての説明は見つからない",
+   ". Kein Hinweis dazu gefunden"
+  ],
+  [
+   "コードの中に、外部を読み込む書き方は見つからない",
+   "kein Code gefunden, der von außen lädt"
+  ],
+  [
+   "要確認<n>か所：",
+   "zu prüfende Stellen (\\1): "
+  ],
+  [
+   "innerHTML などで画面を書き換えるファイルが<n>件：",
+   "Dateien, die die Seite mit innerHTML o. Ä. umschreiben (\\1): "
+  ],
+  [
+   "。利用者の入力や保存データが、無害化されずに入らないかを手で確かめる",
+   ". Von Hand prüfen, ob Eingaben oder gespeicherte Daten unbereinigt hineingelangen"
+  ],
+  [
+   "決まった形の危ない書き方は見つからない",
+   "kein riskanter Code bekannter Form gefunden"
+  ],
+  [
+   "理由を書かずにエラーを捨てる所が<n>か所：",
+   "Stellen, die Fehler ohne Begründung verwerfen (\\1): "
+  ],
+  [
+   "理由なしに捨てる書き方は見つからない",
+   "kein Code gefunden, der Fehler ohne Begründung verwirft"
+  ],
+  [
+   "（理由なし）",
+   " (ohne Begründung)"
+  ],
+  [
+   "設定あり：",
+   "eingerichtet: "
+  ],
+  [
+   "リポジトリの中に安全設定のヘッダーが見つからない（公開先の画面だけの設定は見えない）",
+   "keine Sicherheits-Header im Repository (nur beim Hoster gesetzte Werte sind nicht sichtbar)"
+  ],
+  [
+   "Node.js や Python の版が、どこにも書かれていない",
+   "die Version von Node.js oder Python ist nirgends angegeben"
+  ],
+  [
+   "版を決める実行環境が見つからない",
+   "keine Laufzeitumgebung mit Version gefunden"
+  ],
+  [
+   "package.json の engines",
+   "engines in package.json"
+  ],
+  [
+   "、期限の表にない版）",
+   ", Version nicht in der Tabelle der Enddaten)"
+  ],
+  [
+   "、期限 <d>）は終了済み",
+   ", Support bis \\1) ist beendet"
+  ],
+  [
+   "、期限 <d>）は残り<n>日",
+   ", Support bis \\1), noch \\2 Tage"
+  ],
+  [
+   "、期限 <d>）",
+   ", Support bis \\1)"
+  ],
+  [
+   "。期限の表は <d> 時点",
+   ". Tabelle der Enddaten, Stand \\1"
+  ],
+  [
+   "コードに名前が出てこない部品：",
+   "Pakete, die im Code nicht vorkommen: "
+  ],
+  [
+   "package.json の<n>件は、すべてコードに出てくる",
+   "alle \\1 Pakete aus package.json kommen im Code vor"
+  ],
+  [
+   "公開版に入る部品が package.json にない",
+   "package.json enthält keine Pakete für die Veröffentlichung"
+  ],
+  [
+   "Python の部品は、名前と読み込み名が違うことがあるので手で見る",
+   "Python-Pakete heißen beim Import manchmal anders, daher von Hand prüfen"
+  ],
+  [
+   "書き方や型を調べる道具の設定がない",
+   "kein Werkzeug zur Prüfung von Stil oder Typen eingerichtet"
+  ],
+  [
+   "画面を操作するテスト：",
+   "Tests, die die Oberfläche bedienen: "
+  ],
+  [
+   "画面を操作するテストが見つからない",
+   "keine Tests gefunden, die die Oberfläche bedienen"
+  ],
+  [
+   "カメラ：",
+   "Kamera: "
+  ],
+  [
+   "位置：",
+   "Standort: "
+  ],
+  [
+   "マイク：",
+   "Mikrofon: "
+  ],
+  [
+   "連絡先：",
+   "Kontakte: "
+  ],
+  [
+   "使っているのに <x> の説明がない",
+   "wird genutzt, aber \\1 ist nicht erklärt"
+  ],
+  [
+   "理由の説明が短すぎる、または仮のまま（",
+   "die Begründung ist zu kurz oder noch ein Platzhalter ("
+  ],
+  [
+   "AndroidManifest で求めているが、使う所が見つからない",
+   "in AndroidManifest angefordert, aber keine Verwendung gefunden"
+  ],
+  [
+   "カメラ・位置・マイク・連絡先について、説明と使う所の食い違いは見つからない",
+   "keine Abweichung zwischen Erklärung und Nutzung bei Kamera, Standort, Mikrofon und Kontakten"
+  ],
+  [
+   "Info.plist も AndroidManifest.xml も見つからない",
+   "weder Info.plist noch AndroidManifest.xml gefunden"
+  ],
+  [
+   "配るための設定（electron-builder・Tauri・PyInstaller など）が見つからない。配り方を聞く",
+   "keine Paketierung (electron-builder, Tauri, PyInstaller usw.) gefunden; nach dem Verteilweg fragen"
+  ],
+  [
+   "署名の設定がある",
+   "Signatur ist eingerichtet"
+  ],
+  [
+   "署名の設定はないが、警告と開き方の説明がある",
+   "keine Signatur, aber Warnung und Öffnen sind erklärt"
+  ],
+  [
+   " で配る形を作っているが、署名の設定も、警告の説明も見つからない",
+   ": erstellt ein Paket zum Verteilen, aber weder Signatur noch Erklärung der Warnung gefunden"
+  ],
+  [
+   "更新を知らせる、または届ける仕組みらしいもの：",
+   "möglicher Update-Mechanismus: "
+  ],
+  [
+   "新しい版を知らせる処理も、更新を任せる先も見つからない",
+   "weder Update-Hinweis noch ein Dienst für Updates gefunden"
+  ],
+  [
+   "配り方の設定が見つからないので、更新の届け方を聞く",
+   "keine Paketierung gefunden; nach dem Weg der Updates fragen"
+  ],
+  [
+   "画面（HTML）がない",
+   "keine Seite (HTML) vorhanden"
+  ],
+  [
+   "<n>KB 超：",
+   "über \\1 KB: "
+  ],
+  [
+   "（<n>KB）",
+   " (\\1 KB)"
+  ],
+  [
+   "<n>KB を超える素材はない（<n>件、合計<n>KB）",
+   "kein Material über \\1 KB (\\2 Dateien, zusammen \\3 KB)"
+  ],
+  [
+   "（lang がない）",
+   " (lang fehlt)"
+  ],
+  [
+   "（拡大を禁止している）",
+   " (Zoom ist gesperrt)"
+  ],
+  [
+   "（画像の説明 alt がない）",
+   " (Bild ohne alt-Text)"
+  ],
+  [
+   "焦点の枠を消していて、代わりの表示（:focus-visible）がない",
+   "der Fokusrahmen ist ohne Ersatz entfernt (:focus-visible)"
+  ],
+  [
+   "動きがあるのに、動きを減らす設定（prefers-reduced-motion）を見ていない",
+   "es gibt Bewegung, aber prefers-reduced-motion wird nicht beachtet"
+  ],
+  [
+   "HTML <n>件に、調べた5項目の不備は見つからない",
+   "in \\1 HTML-Dateien kein Mangel bei den fünf geprüften Punkten"
+  ],
+  [
+   "見た目の定義（CSS）がない",
+   "keine Gestaltung (CSS) vorhanden"
+  ],
+  [
+   "名前を付けずに直書きした色が<n>色（目安は<n>色まで）",
+   "fest eingetragene Farben ohne Namen: \\1 (Richtwert: bis \\2)"
+  ],
+  [
+   "画面の見た目の定義がない",
+   "keine Gestaltung der Bildschirme vorhanden"
+  ],
+  [
+   "調べた16の特徴のうち<n>つ",
+   "\\1 der 16 geprüften Merkmale"
+  ],
+  [
+   "グラデーション型：",
+   "Verlaufsstil: "
+  ],
+  [
+   "生成り・編集風（Claude 型）：",
+   "cremefarbener Magazinstil (Claude-Typ): "
+  ],
+  [
+   "。だれが作ったかの判定ではない",
+   ". Das ist kein Urteil darüber, wer es gemacht hat"
+  ],
+  [
+   "紫のグラデーション",
+   "violetter Verlauf"
+  ],
+  [
+   "グラデーションの文字",
+   "Text mit Verlauf"
+  ],
+  [
+   "光るような影",
+   "leuchtende Schatten"
+  ],
+  [
+   "すりガラスの面",
+   "Milchglasflächen"
+  ],
+  [
+   "Inter などの定番の書体",
+   "Standardschrift wie Inter"
+  ],
+  [
+   "見出しやボタンの絵文字（<n>か所）",
+   "Emojis in Überschriften oder Knöpfen (\\1)"
+  ],
+  [
+   "同じ丸みの角と薄い影のカードの並び",
+   "Kartenreihen mit gleichen Ecken und zartem Schatten"
+  ],
+  [
+   "触れると浮くカード",
+   "Karten, die sich beim Überfahren heben"
+  ],
+  [
+   "左だけ色の線が付いた囲み",
+   "Kästen mit farbiger Linie nur links"
+  ],
+  [
+   "生成りの背景と素焼き色",
+   "cremefarbener Hintergrund mit Terrakotta"
+  ],
+  [
+   "生成りの背景とセリフ体・明朝体の見出し",
+   "cremefarbener Hintergrund mit Serifenüberschriften"
+  ],
+  [
+   "ほぼ黒の背景に、蛍光色を1色",
+   "fast schwarzer Hintergrund mit einer Neonfarbe"
+  ],
+  [
+   "字間を広げた小さな見出し",
+   "kleine, gesperrte Überschriften"
+  ],
+  [
+   "01・02・03 の番号",
+   "Nummerierung 01, 02, 03"
+  ],
+  [
+   "文の終わりの矢印",
+   "Pfeile am Textende"
+  ],
+  [
+   "中点でつないだ短い言葉",
+   "kurze Wörter mit Mittelpunkten verbunden"
+  ],
+  [
+   "文字の大きさ<n>種（目安<n>まで）、角の丸み<n>種（目安<n>まで）",
+   "Schriftgrößen: \\1 (Richtwert: bis \\2), Eckenradien: \\3 (Richtwert: bis \\4)"
+  ],
+  [
+   "（行き先なし）",
+   " (kein Ziel)"
+  ],
+  [
+   " がない）",
+   " fehlt)"
+  ],
+  [
+   "（どこからも行けない）",
+   " (von nirgends erreichbar)"
+  ],
+  [
+   "HTML <n>件のページ内リンクと、同じサイトへのリンクに切れは見つからない",
+   "keine defekten Links innerhalb der Seiten oder der Website in \\1 HTML-Dateien"
+  ],
+  [
+   "ボタンの言葉をコードから取り出せなかった。画面で書き出す",
+   "Beschriftungen waren nicht aus dem Code lesbar; am Bildschirm auflisten"
+  ],
+  [
+   "アプリの名前：画面",
+   "Name der App: auf dem Bildschirm "
+  ],
+  [
+   "と README",
+   ", in der README "
+  ],
+  [
+   "似た言葉が混ざっている：",
+   "ähnliche Wörter gemischt: "
+  ],
+  [
+   "ボタンとリンク<n>件に、決まった組の言いかえの混在は見つからない",
+   "in \\1 Knöpfen und Links keine Mischung aus den bekannten Wortpaaren"
+  ],
+  [
+   "ボタンとリンク<n>件のうち、中身のわからない言葉は<n>件",
+   "von \\1 Knöpfen und Links haben \\2 eine unklare Beschriftung"
+  ],
+  [
+   "<n>か所のうち<n>か所に、時間の上限が見えない：",
+   "von \\1 Stellen zeigen \\2 kein Zeitlimit: "
+  ],
+  [
+   "<n>か所すべてに上限がある",
+   "alle \\1 Stellen haben ein Limit"
+  ],
+  [
+   "外へ問い合わせる書き方が見つからない",
+   "kein Code für Anfragen nach außen gefunden"
+  ],
+  [
+   "データベースを使う書き方が見つからない",
+   "kein Code gefunden, der eine Datenbank nutzt"
+  ],
+  [
+   "形を変える処理がある：",
+   "es gibt Code für Strukturänderungen: "
+  ],
+  [
+   "データベースを使う（<x>）が、形を変える手順が見つからない",
+   "nutzt eine Datenbank (\\1), aber kein Ablauf für Strukturänderungen gefunden"
+  ],
+  [
+   "外から渡す設定値は見つからない",
+   "keine von außen übergebenen Einstellungen gefunden"
+  ],
+  [
+   "説明のない設定値：",
+   "Einstellungen ohne Erklärung: "
+  ],
+  [
+   "<n>件すべてに説明がある",
+   "alle \\1 sind erklärt"
+  ],
+  [
+   "（permissions がない）",
+   " (permissions fehlt)"
+  ],
+  [
+   " が固定されていない）",
+   " ist nicht festgelegt)"
+  ],
+  [
+   "（pull_request_target：外から来た変更を強い権限で動かしうる）",
+   " (pull_request_target: kann fremde Änderungen mit starken Rechten ausführen)"
+  ],
+  [
+   "GitHub Actions の設定がない",
+   "GitHub Actions ist nicht eingerichtet"
+  ],
+  [
+   "<n>件すべてに permissions があり、第三者の部品は固定されている",
+   "alle \\1 haben permissions, und Bausteine Dritter sind festgelegt"
+  ],
+  [
+   "Dependabot や Renovate の設定ファイルがない（GitHub の画面だけの設定は見えない）",
+   "keine Konfigurationsdatei für Dependabot oder Renovate (nur auf GitHub gesetzte Werte sind nicht sichtbar)"
+  ],
+  [
+   "外部の部品を使っていない",
+   "keine fremden Pakete verwendet"
+  ],
+  [
+   "使っている部品の一覧を、公式の脆弱性情報と見比べる",
+   "die Paketliste mit offiziellen Schwachstelleninformationen vergleichen"
+  ],
+  [
+   "--audit を付けて調べる",
+   "zum Prüfen mit --audit ausführen"
+  ],
+  [
+   "調べられる部品一覧がない、または問い合わせに失敗した",
+   "keine prüfbare Paketliste, oder die Abfrage ist fehlgeschlagen"
+  ],
+  [
+   "（<n>件）",
+   " (\\1)"
+  ],
+  [
+   "公開版に入る部品では0件",
+   "0 bei Paketen der Veröffentlichung"
+  ],
+  [
+   "開発用の部品では0件",
+   "0 bei Entwicklungspaketen"
+  ],
+  [
+   "<n>通り壊して、<n>通りに気づいた",
+   "auf \\1 Arten beschädigt, \\2 bemerkt"
+  ],
+  [
+   "。気づかなかった：",
+   ". Nicht bemerkt: "
+  ],
+  [
+   "）と",
+   ") und "
+  ],
+  [
+   "カメラ",
+   "Kamera"
+  ],
+  [
+   "位置",
+   "Standort"
+  ],
+  [
+   "マイク",
+   "Mikrofon"
+  ],
+  [
+   "連絡先",
+   "Kontakte"
+  ],
+  [
+   "理由なし",
+   "ohne Begründung"
+  ],
+  [
+   "時間切れ",
+   "Zeit abgelaufen"
+  ]
+ ]
+}

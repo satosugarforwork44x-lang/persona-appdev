@@ -4,9 +4,14 @@
 
 Ein Claude-Skill, der **App-Entwicklung** – Code, Veröffentlichung und Pflege – mit Personas der beteiligten Menschen prüft. Er misst zuerst das Repository, fragt dann, wem was wann schadet, und ordnet die Korrekturen. Am Anfang stehen Fragen zur App, damit für eine kleine private App keine Konzernregeln gelten.
 
-**Sprache:** Claude antwortet in Ihrer Sprache. Die Anleitung (`SKILL.md`), die Referenzen und die von den Skripten erzeugten Berichte sind auf Japanisch.
+**Sprache:** Japanischkenntnisse sind nicht nötig. Claude antwortet in Ihrer Sprache, und die Skripte schreiben Berichte auf Deutsch, Englisch oder Japanisch (`--lang de`, `en`, `ja`). Nur die Dateien, die Claude selbst liest (`SKILL.md` und `references/`), und die `--help`-Texte der Skripte sind auf Japanisch.
 
-Verwandte Skills: [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) (erstellt Personas), [persona-validation](https://github.com/satosugarforwork44x-lang/persona-validation) (Oberflächen für Endkunden), [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech) (technische Werkzeuge), [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz) (Geschäftsvorhaben).
+**Verwandte Skills** (dieser prüft den Code und den Betrieb nach der Veröffentlichung, die folgenden den Rest)
+
+- [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder): klären, für wen die App ist. Erstellt Personas der Nutzer aus Ihren Untersuchungen
+- [persona-validation](https://github.com/satosugarforwork44x-lang/persona-validation): Apps, Spiele oder Tests für die Allgemeinheit vor der Veröffentlichung ausprobieren. Viele simulierte Nutzer zeigen, wo Menschen sich verirren oder aufgeben
+- [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech): findet und ordnet, was an Werkzeugen für Ingenieure (Berechnung, Messung, Analyse) schwer zu bedienen ist
+- [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz): prüft, ob ein Geschäftsplan, ein Angebot oder eine Investition trägt
 
 ## Was er macht
 
@@ -47,19 +52,19 @@ Zuerst werden Sie gefragt, wer die App nutzt, wie weit sie ist und so weiter. �
 
 ## Nur die Skripte
 
-Python 3.11 oder neuer, keine weiteren Pakete.
+Python 3.11 oder neuer, keine weiteren Pakete. Mit `--lang de` sind die Berichte auf Deutsch, ohne Angabe auf Japanisch.
 
 ```bash
 # Idee (noch kein Code)
 python3 scripts/plan.py --template -o idea.json              # Formular schreiben
-python3 scripts/review.py --questions                        # Fragen lesen, dann profile.json schreiben
-python3 scripts/plan.py profile.json idea.json -o PLAN.md    # Idee prüfen
+python3 scripts/review.py --questions --lang de   # Fragen lesen, dann profile.json schreiben
+python3 scripts/plan.py profile.json idea.json -o PLAN.md --lang de   # Idee prüfen
 
 # Unfertig oder fertig
-python3 scripts/scan_repo.py ../my-app -o scan.json --audit  # messen (--audit sendet Paketnamen an externe Dienste)
-python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json       # falls es Tests gibt; führt sie aus
-python3 scripts/review.py profile.json scan.json --mutate mutate.json -o REVIEW.md   # ohne Tests --mutate weglassen
-python3 scripts/review.py profile.json scan.json --only design -o DESIGN.md   # nur Oberfläche, Navigation, Aussehen und Namen
+python3 scripts/scan_repo.py ../my-app -o scan.json --audit --lang de   # messen (--audit sendet Paketnamen an externe Dienste)
+python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json --lang de   # falls es Tests gibt; führt sie aus
+python3 scripts/review.py profile.json scan.json --mutate mutate.json -o REVIEW.md --lang de   # ohne Tests --mutate weglassen
+python3 scripts/review.py profile.json scan.json --only design -o DESIGN.md --lang de   # nur Oberfläche, Navigation, Aussehen und Namen
 
 bash examples/selftest.sh                                    # Selbsttest dieses Skills
 ```
@@ -86,10 +91,11 @@ bash examples/selftest.sh                                    # Selbsttest dieses
 | `scripts/scan_repo.py` | Messen |
 | `scripts/mutate_check.py` | Eine Kopie absichtlich beschädigen |
 | `scripts/review.py` | Ordnen und berichten |
+| `scripts/lang.py`, `data/lang/` | Berichte auf Englisch und Deutsch und ihre Übersetzungen |
 | `scripts/gen_docs.py`, `scripts/check_docs.py` | Dokumente neu erzeugen, Abweichungen finden |
 | `scripts/build_skill.py` | Erzeugt die `.skill`-Datei |
 | `examples/solo_developers.personas.json` | Personas von Einzelentwicklern, die diesen Skill nutzen (Format von persona-builder, überwiegend Annahmen) |
-| `examples/selftest.sh` | Selbsttest an einer erfundenen App |
+| `examples/selftest.sh`, `examples/check_lang.py` | Selbsttest an erfundenen Apps, Prüfung auf fehlende Übersetzungen |
 
 ## Grenzen
 

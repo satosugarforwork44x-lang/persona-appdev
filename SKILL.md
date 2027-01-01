@@ -7,15 +7,15 @@ description: アプリ開発のコードと公開後の運用を、関わる人�
 
 リポジトリを先に測り、その事実を「誰が、いつ困るか」に当てて、直す順番を出す。人物像は点検の道具で、実在の人の描写ではない。
 
-**利用者の言語で返す**（スクリプトの報告は日本語）。やさしい言葉で書き、判定の番号（D1 など）には必ず意味を添える。数字には出どころを付け、なければ**仮定**と書く。
+**利用者の言語で返す**。スクリプトは `--lang en`（英語）か `--lang de`（ドイツ語）を付けて動かし、報告のファイルもその言語で渡す。ほかの言語なら、英語で出してから訳す。`profile.json`・`facts.json`・`notes.json`・`idea.json` に書く文は訳されないので、初めから利用者の言語で書く。やさしい言葉で書き、判定の番号（D1 など）には必ず意味を添える。数字には出どころを付け、なければ**仮定**と書く。
 
 ## ほかのスキルとの分担
 
 | スキル | 見るもの |
 |---|---|
 | persona-builder | 誰のための製品か |
-| persona-validation | 一般向けの画面の使いやすさ |
-| persona-tech | 技術ツールの使いやすさ |
+| persona-validation | 一般の人が使うアプリで、どこで迷い、どこでやめるか |
+| persona-tech | 技術者が仕事で使うツールの、使いにくい所 |
 | persona-biz | 事業として成り立つか |
 | persona-job | 就職・転職の応募 |
 | **persona-appdev**（これ） | コード、テスト、公開、保守 |
@@ -87,6 +87,7 @@ description: アプリ開発のコードと公開後の運用を、関わる人�
 - `scripts/mutate_check.py` — 写しをわざと壊し、テストが気づくかを調べる
 - `scripts/plan.py` — 構想を点検し、先に決めることを出す（流れ A）
 - `scripts/review.py` — 人物像を座らせ、順番をつけて報告する
+- `scripts/lang.py` — 報告を英語とドイツ語で出す（訳は `data/lang/`、`--lang en`・`--lang de`）
 - `scripts/gen_docs.py` — `data/` から文書を作り直す（`--check` は確認だけ）
 - `scripts/check_docs.py` — README と実物の食い違いを調べる
 - `scripts/build_skill.py` — `dist/persona-appdev.skill` を作る（`--check` は確認だけ）

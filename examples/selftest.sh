@@ -73,8 +73,16 @@ import subprocess, sys
 assert subprocess.run([sys.executable, "../scripts/review.py", str(o / "idea.p.json"), str(o / "bad.json"), "-o", str(o / "x.md")], capture_output=True).returncode, "構想なのに測ってしまう"
 (o / "p.json").write_text('{"scale": "huge"}')
 assert subprocess.run([sys.executable, "../scripts/review.py", str(o / "p.json"), str(o / "bad.json"), "-o", str(o / "x.md")], capture_output=True).returncode
+# 英語だけの画面でも、言葉の混在と、中身のわからないボタンを見つける
+for name, labels, want_ in (("en_mixed", ["Log in", "Sign in", "Learn more", "Submit"], "hit"), ("en_clean", ["Log in", "Send quote", "Settings"], "pass")):
+    (o / name).mkdir()
+    (o / name / "index.html").write_text('<html lang="en"><title>Demo</title>' + "".join(f"<button>{x}</button>" for x in labels) + "</html>")
+    subprocess.run([sys.executable, "../scripts/scan_repo.py", str(o / name), "--lang", "en", "-o", str(o / f"{name}.json")], check=True, capture_output=True)
+    f = j(f"{name}.json")["facts"]
+    assert f["D63"]["status"] == f["D64"]["status"] == want_, (name, f["D63"], f["D64"])
 print("自己テスト ok：欠点25種を検出、直した版は0件、甘いテストを検出、試作では3件だけ")
 PY
+python3 check_lang.py "$OUT"
 python3 ../scripts/gen_docs.py --check
 python3 ../scripts/check_docs.py
 python3 ../scripts/build_skill.py --check

@@ -23,6 +23,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import lang
+
 # Python は大きさと更新時刻が同じだと古い .pyc を使い、壊した版でなく元の版を試してしまう
 ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
 
@@ -43,7 +45,9 @@ def main() -> None:
     ap.add_argument("mutations", type=Path)
     ap.add_argument("-o", "--out", type=Path, default=Path("mutate.json"))
     ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--lang", choices=lang.LANGS, default="ja", help="画面の文の言語 / language of the messages")
     a = ap.parse_args()
+    lang.use(a.lang)
     spec = json.loads(a.mutations.read_text(encoding="utf-8"))
     root = a.repo.resolve()
     if not spec.get("mutations"):
@@ -71,8 +75,8 @@ def main() -> None:
     missed = [m["name"] for m in out if not m["noticed"]]
     ev = f"{len(out)}通り壊して、{len(out) - len(missed)}通りに気づいた" + (f"。気づかなかった：{'、'.join(missed)}" if missed else "")
     a.out.write_text(json.dumps({"status": "hit" if missed else "pass", "evidence": ev, "mutations": out}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{ev} -> {a.out}")
+    print(f"{lang.L.fill(lang.L.evidence(ev))} -> {a.out}")
 
 
 if __name__ == "__main__":
-    main()
+    lang.run(main)

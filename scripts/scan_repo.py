@@ -23,6 +23,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import lang
+
 LIMITS = {"file_lines": 600, "vague_share": 0.3, "vague_min": 5, "asset_kb": 500, "colors": 24, "eol_days": 180, "template_signs": 4, "font_sizes": 14, "radii": 6}  # すべて仮定
 CODE = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte", ".py", ".rb", ".go", ".rs", ".java", ".kt", ".swift", ".php", ".cs", ".dart"}
 SKIP = re.compile(r"(^|/)(node_modules|vendor|third_party|dist|build|\.venv|venv|__pycache__|\.git)(/|$)|\.min\.(js|css)$|\.bundle\.js$")
@@ -127,8 +129,10 @@ def template_signs(css: str, markup: str) -> tuple[list[str], list[str]]:
     return [t for ok, t in first if ok], [t for ok, t in second if ok]
 
 
-SYNONYMS = [("保存", "セーブ"), ("削除", "消去"), ("設定", "オプション", "環境設定"), ("ログイン", "サインイン"), ("新規登録", "サインアップ", "アカウント作成"), ("検索", "探す", "さがす"), ("書き出し", "エクスポート", "出力"), ("読み込み", "インポート", "取り込み")]
-VAGUE_LABEL = re.compile(r"^(ok|はい|送信|実行|決定|こちら|ここをクリック|詳しくはこちら|詳細|もっと見る|クリック|submit|click here|go|learn more|read more|get started)$", re.I)
+SYNONYMS = [("保存", "セーブ"), ("削除", "消去"), ("設定", "オプション", "環境設定"), ("ログイン", "サインイン"), ("新規登録", "サインアップ", "アカウント作成"), ("検索", "探す", "さがす"), ("書き出し", "エクスポート", "出力"), ("読み込み", "インポート", "取り込み"),
+            ("Log in", "Sign in"), ("Log out", "Sign out"), ("Sign up", "Register", "Create account"), ("Settings", "Preferences"),
+            ("Anmelden", "Einloggen"), ("Abmelden", "Ausloggen"), ("Einstellungen", "Optionen"), ("Speichern", "Sichern")]
+VAGUE_LABEL = re.compile(r"^(hier klicken|mehr erfahren|mehr|absenden|los|ok|はい|送信|実行|決定|こちら|ここをクリック|詳しくはこちら|詳細|もっと見る|クリック|submit|click here|go|learn more|read more|get started)$", re.I)
 
 
 def call_text(text: str, start: int) -> str:
@@ -502,7 +506,9 @@ def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None 
     else:
         mixed = []
         for group in SYNONYMS:
-            used = {w: next(at for t, at in labels if w in t) for w in group if any(w in t for t, _ in labels)}
+            # 英語とドイツ語は、ほかの語の一部に当たらないよう、言葉の全体が同じときだけ数える
+            same = (lambda w, t: w in t) if not group[0].isascii() else (lambda w, t: w.lower() == t.lower())
+            used = {w: next(at for t, at in labels if same(w, t)) for w in group if any(same(w, t) for t, _ in labels)}
             if len(used) > 1:
                 mixed.append("と".join(f"「{w}」（{at}）" for w, at in used.items()))
         key = lambda x: re.sub(r"[\W_]+", "", x).lower()
@@ -608,14 +614,16 @@ def main() -> None:
     ap.add_argument("--logic", action="append", default=[], help="計算・判定のファイル（glob、複数可）")
     ap.add_argument("--audit", action="store_true")
     ap.add_argument("--today", type=dt.date.fromisoformat, help="期限の計算に使う日（自己テスト用）")
+    ap.add_argument("--lang", choices=lang.LANGS, default="ja", help="画面の文の言語。scan.json は日本語のままで、報告のときに訳す / language of the messages")
     a = ap.parse_args()
+    lang.use(a.lang)
     if not a.repo.is_dir():
         raise SystemExit(f"{a.repo}: フォルダがない")
     s = scan(a.repo.resolve(), a.logic, a.audit, a.today)
     a.out.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     n = [v["status"] for v in s["facts"].values()]
-    print(f"{s['files']}ファイル：見つかった{n.count('hit')}、合格{n.count('pass')}、調べられず{n.count('unchecked')}、関係なし{n.count('na')} -> {a.out}")
+    print(lang.L.out(f"{s['files']}ファイル：見つかった{n.count('hit')}、合格{n.count('pass')}、調べられず{n.count('unchecked')}、関係なし{n.count('na')} -> {a.out}"))
 
 
 if __name__ == "__main__":
-    main()
+    lang.run(main)
