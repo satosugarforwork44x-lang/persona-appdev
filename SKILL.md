@@ -1,6 +1,6 @@
 ---
 name: persona-appdev
-description: アプリ開発のコードと公開後の運用を、関わる人の人物像（技術を選ぶ人、フロントとバックの担当、UI・UXの担当、テスト、公開と運用、引き継ぐ人、権利を見る人、AIに任せきりの開発者、ストアの審査をする人、困った利用者など47種類）で点検するスキル。リポジトリを測り、技術選び、画面、使い勝手、サーバー側、テスト、デプロイ、保守、権利と安全の8段階の問題を事実で見つけ、直す順番をつける。個人の小さなアプリには規模に合う基準だけを当てる。Webアプリやツールの公開前の点検、AIに書かせたコードの確認、何から直すか、保守や引き継ぎの準備を頼まれたときに使う。画面の使いやすさは persona-validation / persona-tech、事業性は persona-biz。Review an app's repository, tests, release and upkeep with weighted developer personas and measured facts.
+description: アプリ開発のコードと公開後の運用を、関わる人の人物像（技術を選ぶ人、フロントとバックの担当、UI・UXの担当、テスト、公開と運用、引き継ぐ人、権利を見る人、AIに任せきりの開発者、ストアの審査をする人、困った利用者など47種類）で点検するスキル。リポジトリを測り、技術選び、画面、使い勝手、サーバー側、テスト、デプロイ、保守、権利と安全の8段階の問題を事実で見つけ、直す順番をつける。個人の小さなアプリには規模に合う基準だけを当てる。構想・作りかけ・完成で手順を変え、構想では合否を出さず先に決めることを示す。アプリの構想の整理、公開前の点検、AIに書かせたコードの確認、何から直すか、保守や引き継ぎの準備を頼まれたときに使う。画面の使いやすさは persona-validation / persona-tech、事業性は persona-biz。Review an app's repository, tests, release and upkeep with weighted developer personas and measured facts.
 ---
 
 # アプリ開発を、関わる人の人物像で点検する
@@ -20,11 +20,43 @@ description: アプリ開発のコードと公開後の運用を、関わる人�
 | persona-job | 就職・転職の応募 |
 | **persona-appdev**（これ） | コード、テスト、公開、保守 |
 
-## 手順
+## 最初の分かれ道
+
+読み込まれたら、まず今の段階を見分ける。渡された物でわかるなら聞かない。わからないときだけ「構想・作りかけ・完成のどれですか」と1回聞く。**スキルを読んだだけで、頼まれていない点検を始めない。** 何を渡せばよいかを2〜3行で伝えて待つ。
+
+| 段階 | 見分け方 | すること | 渡すもの |
+|---|---|---|---|
+| 構想 | 言葉や絵だけで、コードがない | **決める**（流れ A） | `PLAN.md` |
+| 作りかけ | コードはあるが、人に渡していない | **今直さないと高くつくものだけ見る**（流れ B） | `REVIEW.md`（絞った版） |
+| 完成・公開ずみ | 使っている人がいる、または公開の直前 | **測って、直す順番を出す**（流れ C） | `REVIEW.md` と詳細 |
+
+- URL だけでコードがないときは、画面の点検だけができる。使いやすさは persona-validation に任せ、コードと運用は「見ていない」と書く。
+- 作り直しや大きな新機能は、今あるアプリを流れ C で見てから、新しい部分を流れ A で決める。
+
+### 流れ A：構想
+
+測る物がないので、合否・点・「問題」は出さない。リポジトリも作らせない。
+
+1. 聞いた話から `profile.json`（`"stage": "idea"`）と `idea.json`（用紙は `python3 scripts/plan.py --template`）を埋める。**言っていないことは空のまま残す**。
+2. 芯の6つ（だれが、今の代わり、1本の流れ、作らないもの、見る物、やめる条件）を、**1回に1〜2問ずつ**聞く。質問票を丸ごと渡さない。「まだ」と言われたら、空のまま先へ進む。
+3. `python3 scripts/plan.py profile.json idea.json -o PLAN.md`。問いは `references/concept.md`。
+4. `PLAN.md` に「先に答えてほしいこと」があれば、それを先に聞いて作り直す。伝える順は、次に決める3つ → 先に始める準備（待ち時間・費用） → 最初の版で作らないもの。形（Web・スマホ・PC）で迷っていれば、使う人の端末、必要な機能、公開までの待ち時間で比べ、選ぶのは持ち主に任せる。
+5. 次の一歩を1つだけ勧める。多くの場合は、作ることではなく、絵か紙で1人に試してもらうこと。使う人がはっきりしなければ persona-builder、収益が目的なら persona-biz へ。
+6. `idea.json` を残す。完成したら、決めたことと実物を比べるのに使う。
+
+### 流れ B：作りかけ
+
+流れ C と同じ手順で、`"stage": "building"` にする。止めるもの、待つもの、後から変えにくいもの、中心のテストだけが残り、ほかは「公開前に見ること」に回る。動くまでの途中なので、見た目や書類の不足を責めない。次の節目（人に渡す前）でもう一度点検する。
+
+### 流れ C：完成・公開ずみ
+
+次の手順を全部使う（`"stage": "done"`）。公開ずみなら、利用者のデータと戻す手順（D12、D18）を先に見る。`idea.json` があれば、手順5で `--idea idea.json` を付ける。
+
+## 手順（流れ B と C）
 
 作業一覧を作って進める。
 
-0. **アプリの性格を聞く**（`references/app_profile.md`、`python3 scripts/review.py --questions`、15問の質問）。リポジトリを読んでわかることは聞かずに埋め、推測した項目は後で確かめる。わからない項目は書かずに残す。`profile.json` に書く。
+0. **アプリの性格を聞く**（`references/app_profile.md`、`python3 scripts/review.py --questions`、16問の質問）。リポジトリを読んでわかることは聞かずに埋め、推測した項目は後で確かめる。わからない項目は書かずに残す。`profile.json` に書く。
 1. **測る前に予想を書く**。持ち主に「まずそうな所」を3つ聞き、自分の予想も理由つきで `notes.json` に書く。結果を見た後には足さない。もらえなければ、そう記録する。
 2. **測る**：`python3 scripts/scan_repo.py <リポジトリ> -o scan.json --audit`。読むだけで、コードは実行しない。中心部分のファイルを名前から見つけられないときは `--logic` で指定する。`--audit` は部品名と版を外部へ問い合わせるので、社外秘のリポジトリでは先に断る。
 3. **見つかったものを、1件ずつコードで確かめる**。自動の検査は書き方を探すだけで、誤りも出す。誤りなら `facts.json` に `"hit": false` と理由を書く。「手で確認」の判定は、`references/issues.md` の「見る所」のとおりに確かめて根拠を書く。多いときは、座った人物像の点が高いものから5件に絞り、残りは未確認のまま出す。他人のデータや権限（D33、D34）は、持ち主の試験環境と試験用アカウントだけで確かめる。見ていないものは書かない。
@@ -51,11 +83,13 @@ description: アプリ開発のコードと公開後の運用を、関わる人�
 
 - `scripts/scan_repo.py` — リポジトリを測る（標準ライブラリだけ。git と npm / pip-audit は、あれば使う）
 - `scripts/mutate_check.py` — 写しをわざと壊し、テストが気づくかを調べる
+- `scripts/plan.py` — 構想を点検し、先に決めることを出す（流れ A）
 - `scripts/review.py` — 人物像を座らせ、順番をつけて報告する
 - `scripts/gen_docs.py` — `data/` から文書を作り直す（`--check` は確認だけ）
 - `scripts/check_docs.py` — README と実物の食い違いを調べる
 - `scripts/build_skill.py` — `dist/persona-appdev.skill` を作る（`--check` は確認だけ）
+- `data/concept.json` — 構想のときの問い
 - `data/issues.json`・`data/roster.json`・`data/profile.json`・`data/eol.json` — 判定、47種類の人物像、質問、実行環境のサポート期限（半年ごとに見直す）
-- `references/` — `app_profile.md`、`issues.md`、`roster.md`、`verification.md`、`report.md`、`pitfalls.md`、`bibliography.md`
+- `references/` — `concept.md`、`app_profile.md`、`issues.md`、`roster.md`、`verification.md`、`report.md`、`pitfalls.md`、`bibliography.md`
 - `examples/solo_developers.personas.json` — このスキルを使う人（Web・iPhone・Android・デスクトップの個人開発者、AI で初めて作った人）の設計用の人物像。persona-builder の形式
 - `examples/selftest.sh` — 架空のアプリで全体を確かめる

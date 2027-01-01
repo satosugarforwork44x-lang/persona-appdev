@@ -18,7 +18,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
@@ -58,6 +58,14 @@ def esc(x) -> str:
     return str(x if x not in (None, "") else "—").replace("\n", " ").rstrip("。")
 
 
+def split_later(out: dict) -> None:
+    """作りかけのときは、止めるもの・待つもの・後から変えにくいもの・中心のテストだけを今のこととし、残りは公開前に回す。"""
+    now = {q["code"] for q in load(DATA / "concept.json")["questions"]} | {"D45"}
+    for k in ("hit", "unchecked"):
+        out["later"] += [i for i in out[k] if not (i["stop"] or i["early"] or i["code"] in now)]
+        out[k] = [i for i in out[k] if i not in out["later"]]
+
+
 def sturdy(hits: list[dict], seated: list[dict]) -> None:
     """重みは仮定なので、別の数え方でも上位に残るかを調べる（4通り中いくつで上位5件に入るか）。"""
     w = {p["id"]: p["weight"] for p in seated}
@@ -85,7 +93,7 @@ def review(prof: dict, scan: dict, facts: dict, mutate: dict, notes: dict | None
             seated.append(p)
         for k in q:
             need.setdefault(k, []).append(p["id"])
-    out = {"hit": [], "pass": [], "unchecked": [], "na": [], "overruled": [], "accepted": []}
+    out = {"hit": [], "pass": [], "unchecked": [], "na": [], "overruled": [], "accepted": [], "later": []}
     keep = {a["code"]: a for a in notes.get("accepted", []) if a.get("why") and a.get("until") and a["until"] >= (today or dt.date.today().isoformat())}
     for c, i in issues.items():
         ok, q = applies(i["applies"], prof)
@@ -120,6 +128,8 @@ def review(prof: dict, scan: dict, facts: dict, mutate: dict, notes: dict | None
             out[r["status"]].append(row)
     for k in ("hit", "unchecked"):
         out[k].sort(key=lambda x: (not x["stop"], not x["early"], -x["score"], -x["severity"], int(x["code"][1:])))
+    if prof.get("stage") == "building":
+        split_later(out)
     for i in [x for x in out["hit"] if issues[x["code"]].get("after")]:  # テストがないうちは、テストの自動化より先にテストを作る
         first = [n for n, x in enumerate(out["hit"]) if x["code"] in issues[i["code"]]["after"]]
         if first and max(first) > out["hit"].index(i):
@@ -130,12 +140,12 @@ def review(prof: dict, scan: dict, facts: dict, mutate: dict, notes: dict | None
     return out
 
 
-def write(r: dict, scan: dict, notes: dict, detail: str) -> str:
+def write(r: dict, scan: dict, notes: dict, detail: str, idea: dict | None = None) -> str:
     """最初に読む報告。スマホで読み切れる長さにし、根拠の全部は詳細に置く。"""
     title = {p["id"]: p["title"] for p in r["seated"]}
     stages, spec = load(DATA / "issues.json")["stages"], load(DATA / "profile.json")
     L = [f"# アプリ開発の審査：{scan.get('root', '')}", "",
-         f"問題 {len(r['hit'])}件、合格 {len(r['pass'])}件、**未確認 {len(r['unchecked'])}件**、直さないと決めたもの {len(r['accepted'])}件、対象外 {len(r['na'])}件。", "",
+         f"問題 {len(r['hit'])}件、合格 {len(r['pass'])}件、**未確認 {len(r['unchecked'])}件**、直さないと決めたもの {len(r['accepted'])}件、対象外 {len(r['na'])}件。" + (f"作りかけとして見たので、{len(r['later'])}件は公開前に回した。" if r["later"] else ""), "",
          "## 先に直す3つ", ""]
     if any(i["stop"] for i in r["hit"]):
         L += ["**公開を止める**と付いたものは、直すまで出さない。", ""]
@@ -152,10 +162,21 @@ def write(r: dict, scan: dict, notes: dict, detail: str) -> str:
         # 人が自分でできることだけを出す（点検する側の操作は詳細に置く）
         for i in [x for x in r["unchecked"] if x["hand"]][:3]:
             L += [f"- **{i['name']}**（{i['code']}）", f"    - 確かめ方：{i['look']}", f"    - 放っておくと：{i['trouble']}"]
+    plan = {c: a for c, a in (idea or {}).get("decisions", {}).items() if str(a or "").strip()}
+    if plan:
+        L += ["", "## 構想で決めたことと、今の実物", ""]
+        names = {c: i["name"] for c, i in load(DATA / "issues.json")["issues"].items()}
+        for c, a in plan.items():
+            now = ("**食い違いの疑い**：" + names[c] if any(i["code"] == c for i in r["hit"]) else "調べた範囲では食い違いなし" if any(i["code"] == c for i in r["pass"])
+                   else "まだ確かめていない" if any(i["code"] == c for i in r["unchecked"]) else "この条件では対象外")
+            L.append(f"- {a}（{c}）→ {now}")
+    if r["later"]:
+        L += ["", "## 公開前に見ること", "", f"作りかけなので、{len(r['later'])}件は後に回した：" + "、".join(f"{i['name']}（{i['code']}）" for i in r["later"])]
     L += ["", "## 決めてほしいこと", ""]
     decs = notes.get("decisions", [])
     L += [f"- {'（同意済み）' if d.get('confirmed') is True else '**（未確認）**'}{esc(d.get('what'))}。違っていたら：{esc(d.get('if_wrong'))}" for d in decs]
-    L += [f"- 未回答の質問「{spec[k]['q']}」：答えると、{len(ids)}人が加わるかもしれない" for k, ids in sorted(r["need"].items())]
+    if r["need"]:
+        L.append(f"- 未回答の質問が{len(r['need'])}つ。答えると、座る人と対象が変わる：" + " ／ ".join(spec[k]["q"] for k in sorted(r["need"])))
     L += [f"- {x}" for x in r["overruled"]]
     if not decs and not r["need"] and not r["overruled"]:
         L.append("- 記録なし。審査では必ず何かを代わりに決めている。notes.json に書く")
@@ -193,6 +214,8 @@ def write_detail(r: dict, prof: dict, scan: dict, notes: dict) -> str:
             L.append("")
     if not r["hit"]:
         L += ["- なし", ""]
+    if r["later"]:
+        L += ["## 公開前に見ること", ""] + [f"- **{i['name']}**（{i['code']}・{i['stage']}）：{i['fix']}" for i in r["later"]] + [""]
     L += ["## 未確認の調べ方", ""] + ([f"- **{i['name']}**（{i['code']}・{i['stage']}）：{i['look'] or i['evidence']}" for i in r["unchecked"]] or ["- なし"])
     L += ["", "## 合格と、合格が示していないこと", ""] + ([f"- **{i['name']}**（{i['code']}・{i['stage']}）は見つからない（{i['basis']}）：{i['evidence']}。示していないこと：{i['not_shown']}" for i in r["pass"]] or ["- なし"])
     L += ["", "## 予想と結果", ""]
@@ -225,6 +248,7 @@ def main() -> None:
     ap.add_argument("--facts", type=Path)
     ap.add_argument("--mutate", type=Path)
     ap.add_argument("--notes", type=Path)
+    ap.add_argument("--idea", type=Path, help="構想のときの idea.json。決めたことが実物で守られているかを並べる")
     ap.add_argument("--json", type=Path)
     ap.add_argument("--questions", action="store_true")
     ap.add_argument("-o", "--out", type=Path, default=Path("REVIEW.md"))
@@ -238,9 +262,11 @@ def main() -> None:
         ap.error("profile.json と scan.json が要る（質問は --questions）")
     prof, scan, notes = load(a.profile), load(a.scan), load(a.notes)
     check_profile(prof, spec)
+    if prof.get("stage") == "idea":
+        raise SystemExit("構想の段階では測る物がない。plan.py を使う")
     r = review(prof, scan, load(a.facts), load(a.mutate), notes, scan.get("date"))
     detail = a.out.with_name(a.out.stem + "_detail" + a.out.suffix)
-    a.out.write_text(write(r, scan, notes, detail.name), encoding="utf-8")
+    a.out.write_text(write(r, scan, notes, detail.name, load(a.idea)), encoding="utf-8")
     detail.write_text(write_detail(r, prof, scan, notes), encoding="utf-8")
     if a.json:
         a.json.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
