@@ -13,14 +13,21 @@ FAKE = "AKIA" + "ABCDEFGHIJKLMNOP"
 BAD = {
     "calc.py": CALC, "app.py": "import os\n\n\ndef show(name):\n    os.system('echo ' + name)\n\n\ndef load(p):\n    try:\n        return open(p).read()\n    except Exception:\n        pass\n",
     "config.py": f'KEY = "{FAKE}"\n', "requirements.txt": "requests>=2.0\n",
-    "package.json": json.dumps({"name": "demo", "version": "1.0.0", "license": "MIT", "scripts": {"dev": "x"}}),
-    "README.md": "# demo\n\n```\nnpm run build\npython3 tools/missing.py\n```\n", "index.html": '<script src="https://cdn.demo-host.test/a.js"></script>\n',
+    "package.json": json.dumps({"name": "demo", "version": "1.0.0", "license": "MIT", "scripts": {"dev": "x"}, "dependencies": {"left-pad-demo": "1.0.0"}}),
+    "README.md": "# demo\n\n```\nnpm run build\npython3 tools/missing.py\n```\n",
+    "index.html": '<html><meta name="viewport" content="width=device-width, user-scalable=no"><style>a{outline:none}@keyframes x{to{top:0}}</style><img src="a.png"><script src="https://cdn.demo-host.test/a.js"></script></html>\n',
+    "style.css": "".join(f".c{i}{{color:#{i:02x}{i:02x}ff;}}\n" for i in range(30)), ".nvmrc": "18\n", "hero.png": "x" * 700_000,
+    "store.py": "import os\nimport sqlite3\nimport urllib.request\n\nURL = os.environ['DEMO_URL']\ndb = sqlite3.connect('a.db')\ndb.execute('CREATE TABLE memo (t TEXT)')\nurllib.request.urlopen(URL)\n",
+    ".github/workflows/deploy.yml": "on: push\njobs:\n  d:\n    steps:\n      - uses: someone/upload@v1\n",
 }
 GOOD = {
     "calc.py": CALC, "tests/test_calc.py": STRONG, "requirements.txt": "requests==2.32.0\n", "LICENSE": "MIT\n", "CHANGELOG.md": "# 1.0.0\n",
     "docs/decisions.md": "# なぜ3区分か\n", "README.md": "# demo\n\n```\npython3 tests/test_calc.py\n```\n",
-    ".github/workflows/test.yml": "on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python3 tests/test_calc.py\n",
-    "_headers": "/*\n  Content-Security-Policy: default-src 'self'\n", "index.html": "<p>demo</p>\n",
+    ".github/workflows/test.yml": "on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python3 tests/test_calc.py\npermissions:\n  contents: read\n",
+    ".github/dependabot.yml": "version: 2\n", "pyproject.toml": "[project]\nrequires-python = '>=3.12'\n[tool.ruff]\n", ".env.example": "DEMO_URL=\n",
+    "tests/test_flow.py": "from playwright.sync_api import sync_playwright  # 架空の例\n",
+    "store.py": "import os\nimport sqlite3\nimport urllib.request\n\nURL = os.environ['DEMO_URL']\ndb = sqlite3.connect('a.db')\ndb.execute('PRAGMA user_version = 1')\nurllib.request.urlopen(URL, timeout=5)\n",
+    "_headers": "/*\n  Content-Security-Policy: default-src 'self'\n", "index.html": '<html lang="ja"><p>demo</p><img src="a.png" alt="見本"></html>\n',
 }
 
 

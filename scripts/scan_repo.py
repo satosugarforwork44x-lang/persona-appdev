@@ -9,11 +9,12 @@
 鍵らしい文字列は、場所と種類だけを書き、値は書かない。
 標準ライブラリだけで動く（git があれば履歴も読む）。
 
-結果の status: hit=見つかった / pass=調べて見つからなかった / unchecked=調べられなかった
+結果の status: hit=見つかった / pass=調べて見つからなかった / unchecked=調べられなかった / na=このリポジトリには関係しない
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import fnmatch
 import json
 import re
@@ -21,7 +22,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-LIMITS = {"file_lines": 600, "vague_share": 0.3, "vague_min": 5}  # すべて仮定
+LIMITS = {"file_lines": 600, "vague_share": 0.3, "vague_min": 5, "asset_kb": 500, "colors": 24, "eol_days": 180}  # すべて仮定
 CODE = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte", ".py", ".rb", ".go", ".rs", ".java", ".kt", ".swift", ".php", ".cs", ".dart"}
 SKIP = re.compile(r"(^|/)(node_modules|vendor|third_party|dist|build|\.venv|venv|__pycache__|\.git)(/|$)|\.min\.(js|css)$|\.bundle\.js$")
 TEST = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]+|[^/]+_test|[^/]+\.(test|spec))\.[a-z]+$|(^|/)selftest", re.I)
@@ -78,7 +79,55 @@ def some(xs: list, n: int = 5) -> str:
     return "、".join(map(str, xs[:n])) + (f" ほか{len(xs) - n}件" if len(xs) > n else "")
 
 
-def scan(root: Path, logic_globs: list[str], audit: bool) -> dict:
+def call_text(text: str, start: int) -> str:
+    """開きかっこから、対応する閉じかっこまで（長くても 1500 字）。"""
+    depth = 0
+    for i, ch in enumerate(text[start:start + 1500]):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and ch == ")":
+            return text[start:start + i + 1]
+    return text[start:start + 1500]
+
+
+def lifecycle(names: list[str], texts: dict, pkg: dict, today: dt.date) -> tuple[str, str]:
+    """D24：書かれた実行環境の版を、サポート期限の表と比べる。"""
+    eol = json.loads((Path(__file__).resolve().parent.parent / "data" / "eol.json").read_text(encoding="utf-8"))
+    found = []  # (言語, 版, 場所)
+    for n in names:
+        b, t = Path(n).name, texts[n]
+        if b in {".nvmrc", ".node-version"}:
+            found += [("node", m, n) for m in re.findall(r"^v?(\d+)", t.strip())[:1]]
+        if b in {".python-version", "runtime.txt"}:
+            found += [("python", m, n) for m in re.findall(r"(3\.\d+)", t)[:1]]
+        if b == "pyproject.toml":
+            found += [("python", m, n) for m in re.findall(r"requires-python\s*=\s*[\"'][^\"'\d]*(3\.\d+)", t)]
+        if re.match(r"\.github/workflows/.+\.ya?ml$", n):
+            found += [("node", m, n) for m in re.findall(r"node-version:\s*[\"']?(\d+)", t)] + [("python", m, n) for m in re.findall(r"python-version:\s*[\"']?(3\.\d+)", t)]
+    m = re.search(r"\d+", str(pkg.get("engines", {}).get("node", "")))
+    if m:
+        found.append(("node", m.group(0), "package.json の engines"))
+    if not found:
+        for n in names:
+            if re.match(r"readme[^/]*\.(md|txt|rst)$", n, re.I):
+                found += [("python", m, n) for m in re.findall(r"Python\s*(3\.\d+)", texts[n])[:1]] + [("node", m, n) for m in re.findall(r"Node(?:\.js)?\s*v?(\d{2})\b", texts[n])[:1]]
+    if not found:
+        uses = pkg or any(n.endswith(".py") for n in names)
+        return ("hit", "Node.js や Python の版が、どこにも書かれていない") if uses else ("na", "版を決める実行環境が見つからない")
+    bad, ok = [], []
+    for lang, v, where in dict.fromkeys(found):
+        end = eol[lang].get(v)
+        if not end:
+            ok.append(f"{lang} {v}（{where}、期限の表にない版）")
+            continue
+        days = (dt.date.fromisoformat(end) - today).days
+        msg = f"{lang} {v}（{where}、期限 {end}）"
+        (bad if days <= LIMITS["eol_days"] else ok).append(msg + ("は終了済み" if days < 0 else f"は残り{days}日" if days <= LIMITS["eol_days"] else ""))
+    tail = f"。期限の表は {eol['as_of']} 時点"
+    return ("hit", some(bad) + tail) if bad else ("pass", some(ok) + tail)
+
+
+def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None = None) -> dict:
+    today = today or dt.date.today()
     names = listing(root)
     texts = {n: read(root / n) for n in names}
     code = [n for n in names if Path(n).suffix in CODE and texts[n]]
@@ -181,7 +230,7 @@ def scan(root: Path, logic_globs: list[str], audit: bool) -> dict:
     commits = [c.strip("\n").split("\x1f") for c in log.stdout.split("\x1e") if c.strip()] if log and log.returncode == 0 else []
     shallow = sh(["git", "rev-parse", "--is-shallow-repository"], root)
     part = "（履歴の一部だけ）" if shallow and shallow.stdout.strip() == "true" else ""
-    docs = [n for n in names if re.search(r"(^|/)(docs?|adr|decisions)/.+\.md$|(^|/)(ARCHITECTURE|DESIGN|CONTRIBUTING|CLAUDE|AGENTS|MODULE)\.md$", n, re.I)]
+    docs = [n for n in names if re.search(r"(^|/)(docs?|adr|decisions)/.+\.md$|(^|/)(ARCHITECTURE|DESIGN|CONTRIBUTING|CLAUDE|AGENTS|MODULE|[A-Z]+_FORMAT|SPEC)\.md$", n, re.I)]
     if commits:
         people = {c[0] for c in commits if not re.search(r"bot|claude|copilot|codex", c[0], re.I)}
         solo = len(people) <= 1
@@ -247,13 +296,114 @@ def scan(root: Path, logic_globs: list[str], audit: bool) -> dict:
         meta = [n for n in names if n.endswith(".html") and re.search(r"http-equiv=[\"']Content-Security-Policy", texts[n], re.I)]
         put("D22", "pass" if hdr or meta else "hit", f"設定あり：{some(hdr + meta)}" if hdr or meta else "リポジトリの中に安全設定のヘッダーが見つからない（公開先の画面だけの設定は見えない）")
 
+    # D24 実行環境の版
+    put("D24", *lifecycle(names, texts, pkg, today))
+
+    # D25 使っていない部品
+    deps = [(d, Path(n).parent) for n, p in pkgs.items() for d in p.get("dependencies", {})]
+    body = "\n".join(t for n, t in texts.items() if Path(n).name not in {"package.json", "package-lock.json"} and not n.endswith((".lock", ".md")))
+    idle = [d for d, _ in deps if d not in body and not any(d in str(v) for p in pkgs.values() for v in p.get("scripts", {}).values())]
+    if deps:
+        put("D25", "hit" if idle else "pass", f"コードに名前が出てこない部品：{some(idle)}" if idle else f"package.json の{len(deps)}件は、すべてコードに出てくる", idle)
+    else:
+        put("D25", "na" if not reqs else "unchecked", "公開版に入る部品が package.json にない" if not reqs else "Python の部品は、名前と読み込み名が違うことがあるので手で見る")
+
+    # D26 自動検査
+    lint = [n for n in names if re.search(r"(^|/)(\.?eslint[^/]*|biome\.jsonc?|tsconfig[^/]*\.json|ruff\.toml|\.?mypy\.ini|\.flake8|\.pylintrc|\.?oxlint[^/]*|golangci[^/]*)$", n) and not n.endswith((".js.map",))]
+    lint += [n for n in names if n.endswith("pyproject.toml") and re.search(r"\[tool\.(ruff|mypy|pylint|pyright)", texts[n])]
+    put("D26", "pass" if lint else "hit", f"設定あり：{some(lint)}" if lint else "ESLint・Biome・TypeScript・Ruff などの設定がない")
+
+    # D45 通しのテスト
+    e2e = [n for n in names if texts[n] and (n in tests or n.endswith((".yml", ".yaml", "package.json"))) and re.search(r"playwright|cypress|puppeteer|selenium|webdriver|testcafe|detox|maestro", texts[n], re.I)]
+    put("D45", "pass" if e2e else "hit", f"画面を操作するテスト：{some(e2e, 3)}" if e2e else "Playwright など、画面を操作するテストが見つからない")
+
+    # D27 重い素材
+    web = any(n.endswith(".html") for n in names)
+    asset = re.compile(r"\.(png|jpe?g|gif|webp|avif|svg|mp4|webm|mp3|wav|woff2?|ttf|otf|glb|gltf)$", re.I)
+    shipped = [n for n in names if asset.search(n) and not re.match(r"(docs?|tools?|tests?|scripts|design|screenshots?|blender|examples?)/", n)]
+    heavy = sorted(((round((root / n).stat().st_size / 1024), n) for n in shipped if (root / n).stat().st_size > LIMITS["asset_kb"] * 1024), reverse=True)
+    if not web:
+        put("D27", "na", "画面（HTML）がない")
+    else:
+        put("D27", "hit" if heavy else "pass", (f"{LIMITS['asset_kb']}KB 超：" + some([f"{n}（{k}KB）" for k, n in heavy])) if heavy else f"{LIMITS['asset_kb']}KB を超える素材はない（{len(shipped)}件、合計{round(sum((root / n).stat().st_size for n in shipped) / 1024)}KB）", [n for _, n in heavy])
+
+    # D29 画面の土台
+    html = [n for n in names if n.endswith(".html") and re.search(r"<html|<body|<main", texts[n], re.I)]
+    css = [n for n in names if texts[n] and (n.endswith((".css", ".scss")) or n in html)]
+    if not html:
+        put("D29", "na", "画面（HTML）がない")
+    else:
+        base = [f"{n}（lang がない）" for n in html if re.search(r"<html(?![^>]*\blang=)", texts[n], re.I)]
+        base += [f"{n}（拡大を禁止している）" for n in html if re.search(r"user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b", texts[n], re.I)]
+        base += [f"{n}:{line(texts[n], m.start())}（画像の説明 alt がない）" for n in html for m in re.finditer(r"<img(?![^>]*\balt\s*=)[^>]*>", texts[n], re.I)]
+        all_css = "\n".join(texts[n] for n in css)
+        if re.search(r"outline\s*:\s*(none|0)\b", all_css) and ":focus" not in all_css:
+            base.append("焦点の枠を消していて、代わりの表示（:focus-visible）がない")
+        if re.search(r"@keyframes", all_css) and "prefers-reduced-motion" not in "\n".join(texts[n] for n in names if Path(n).suffix in CODE | {".css", ".html", ".scss"}):
+            base.append("動きがあるのに、動きを減らす設定（prefers-reduced-motion）を見ていない")
+        put("D29", "hit" if base else "pass", some(base) if base else f"HTML {len(html)}件に、調べた5項目の不備は見つからない", base)
+
+    # D32 色
+    if not css:
+        put("D32", "na", "見た目の定義（CSS）がない")
+    else:
+        raw = re.sub(r"--[\w-]+\s*:[^;}]+", "", "\n".join(texts[n] for n in css))
+        colors = {c.lower() for c in re.findall(r"(?<![\w&/])#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b(?=[^{}]*[;}])", raw)}
+        put("D32", "hit" if len(colors) > LIMITS["colors"] else "pass", f"名前を付けずに直書きした色が{len(colors)}色（目安は{LIMITS['colors']}色まで）")
+
+    # D35 待つ時間の上限
+    calls, slow = 0, []
+    for n in src:
+        for m in re.finditer(r"\b(requests\.(?:get|post|put|patch|delete|request)|(?:urllib\.request\.)?urlopen|httpx\.(?:get|post|put|delete)|(?<![.\w])fetch|axios(?:\.\w+)?)\s*(?=\()", texts[n]):
+            js = m.group(1) in ("fetch",) or m.group(1).startswith("axios")
+            if (n.endswith(".py") and js) or (not n.endswith(".py") and not js) or re.search(r"(def|function|async)\s+$", texts[n][max(0, m.start() - 12):m.start()]):
+                continue
+            if js and re.match(r"\(\s*[\"'`]\.{0,2}/", texts[n][m.end():m.end() + 12]):
+                continue  # 自分のサーバーの中への問い合わせ
+            calls += 1
+            if not re.search(r"timeout|signal|AbortSignal", call_text(texts[n], m.end())):
+                slow.append(f"{n}:{line(texts[n], m.start())}")
+    if calls:
+        put("D35", "hit" if slow else "pass", f"{calls}か所のうち{len(slow)}か所に、時間の上限が見えない：{some(slow)}" if slow else f"{calls}か所すべてに上限がある", slow)
+    else:
+        put("D35", "na", "外へ問い合わせる書き方が見つからない")
+
+    # D36 データベースの変更手順
+    db = [n for n in src + [n for n in names if n.endswith((".sql", ".prisma"))] if re.search(r"(?m)^\s*(?:import|from)\s+(?:sqlite3|psycopg2?|sqlalchemy|peewee)\b|(?:from|require\()\s*[\"'](?:better-sqlite3|sqlite3|mongoose|pg|mysql2?|typeorm|knex|drizzle-orm|@prisma/client)|CREATE TABLE\s+(?:IF NOT EXISTS\s+)?\w", texts[n])]
+    mig = [n for n in names if re.search(r"(^|/)(migrations?|alembic)(/|\.)", n)] + [n for n in db if re.search(r"user_version|schema_version|ALTER TABLE", texts[n])]
+    put("D36", *(("na", "データベースを使う書き方が見つからない") if not db else ("pass", f"形を変える処理がある：{some(mig, 3)}") if mig else ("hit", f"データベースを使う（{some(db, 3)}）が、形を変える手順が見つからない")))
+
+    # D38 設定値の説明
+    envs = set()
+    for n in src:
+        envs |= {a or b for a, b in re.findall(r"(?:process\.env|import\.meta\.env)\.([A-Z][A-Z0-9_]+)|os\.(?:environ(?:\.get\(|\[)|getenv\()\s*[\"']([A-Z][A-Z0-9_]+)", texts[n])}
+    envs -= {"NODE_ENV", "MODE", "DEV", "PROD", "BASE_URL", "SSR", "HOME", "PATH", "APPDATA", "LOCALAPPDATA", "TEMP", "USERPROFILE", "PROGRAMFILES", "WINDIR", "SYSTEMROOT", "CI", "TMPDIR"}
+    envs = {e for e in envs if not e.startswith("XDG_")}
+    explained = "\n".join(t for n, t in texts.items() if n.endswith(".md") or re.search(r"\.env\.(example|sample|template)$", n))
+    dark = sorted(e for e in envs if e not in explained)
+    put("D38", *(("na", "外から渡す設定値は見つからない") if not envs else ("hit", f"説明のない設定値：{some(dark)}", dark) if dark else ("pass", f"{len(envs)}件すべてに説明がある")))
+
+    # D40 自動実行の権限
+    wf = [n for n in names if re.match(r"\.github/workflows/.+\.ya?ml$", n)]
+    loose_wf = [f"{n}（permissions がない）" for n in wf if not re.search(r"^\s*permissions\s*:", texts[n], re.M)]
+    loose_wf += [f"{n}:{line(texts[n], m.start())}（{m.group(1)}@{m.group(2)} が固定されていない）" for n in wf for m in re.finditer(r"uses:\s*([\w.-]+/[\w./-]+)@([\w./-]+)", texts[n]) if not re.match(r"(actions|github)/", m.group(1)) and not re.fullmatch(r"[0-9a-f]{40}", m.group(2))]
+    loose_wf += [f"{n}（pull_request_target：外から来た変更を強い権限で動かしうる）" for n in wf if "pull_request_target" in texts[n]]
+    put("D40", *(("na", "GitHub Actions の設定がない") if not wf else ("hit", some(loose_wf), loose_wf) if loose_wf else ("pass", f"{len(wf)}件すべてに permissions があり、第三者の部品は固定されている")))
+
+    # D42 更新の知らせ
+    bot = [n for n in names if re.search(r"(^|/)(\.github/dependabot\.ya?ml|renovate\.json5?|\.renovaterc(\.json)?)$", n)]
+    put("D42", *(("pass", some(bot)) if bot else ("hit", "Dependabot や Renovate の設定ファイルがない（GitHub の画面だけの設定は見えない）") if pkgs or reqs or wf else ("na", "外部の部品を使っていない")))
+
     # D4・D5 脆弱性
     for c in ("D4", "D5"):
         put(c, "unchecked", "--audit を付けて調べる" if not audit else "調べられる部品一覧がない、または問い合わせに失敗した")
     if audit:
         run_audit(root, names, put)
 
-    return {"root": root.name, "files": len(names), "code_files": len(src), "test_files": len(tests), "logic": logic, "limits": LIMITS, "facts": f}
+    head = sh(["git", "log", "-1", "--format=%h %cs"], root)
+    dirty = sh(["git", "status", "--porcelain"], root)
+    commit = (head.stdout.strip() if head and head.returncode == 0 else "") + ("（未保存の変更あり）" if dirty and dirty.stdout.strip() else "")
+    return {"root": root.name, "commit": commit, "date": today.isoformat(), "audit": audit, "files": len(names), "code_files": len(src), "test_files": len(tests), "logic": logic, "limits": LIMITS, "facts": f}
 
 
 def run_audit(root: Path, names: list[str], put) -> None:
@@ -294,13 +444,14 @@ def main() -> None:
     ap.add_argument("-o", "--out", type=Path, default=Path("scan.json"))
     ap.add_argument("--logic", action="append", default=[], help="計算・判定のファイル（glob、複数可）")
     ap.add_argument("--audit", action="store_true")
+    ap.add_argument("--today", type=dt.date.fromisoformat, help="期限の計算に使う日（自己テスト用）")
     a = ap.parse_args()
     if not a.repo.is_dir():
         raise SystemExit(f"{a.repo}: フォルダがない")
-    s = scan(a.repo.resolve(), a.logic, a.audit)
+    s = scan(a.repo.resolve(), a.logic, a.audit, a.today)
     a.out.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     n = [v["status"] for v in s["facts"].values()]
-    print(f"{s['files']}ファイル：見つかった{n.count('hit')}、合格{n.count('pass')}、調べられず{n.count('unchecked')} -> {a.out}")
+    print(f"{s['files']}ファイル：見つかった{n.count('hit')}、合格{n.count('pass')}、調べられず{n.count('unchecked')}、関係なし{n.count('na')} -> {a.out}")
 
 
 if __name__ == "__main__":

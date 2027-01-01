@@ -7,16 +7,18 @@
 
 profile.json  アプリの性格（data/profile.json の項目）。答えのない項目は「わからない」として報告する
 facts.json    手で確かめたこと {"D12": {"hit": true, "evidence": "…", "not_shown": "…"}}。自動の結果より優先する
-notes.json    予想・代わりに決めたこと・手での確かめ直し（references/verification.md）
+notes.json    予想・代わりに決めたこと・手での確かめ直し・直さないと決めたこと（references/verification.md）
 
 点 = 問題の重さ × 困る人の重みの和。順番を決めるための見積もりで、測った値ではない。標準ライブラリだけで動く。
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 from pathlib import Path
 
+VERSION = "0.2.0"
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
@@ -53,15 +55,29 @@ def check_profile(prof: dict, spec: dict) -> None:
 
 
 def esc(x) -> str:
-    return str(x if x not in (None, "") else "—").replace("|", "\\|").replace("\n", " ")
+    return str(x if x not in (None, "") else "—").replace("\n", " ").rstrip("。")
 
 
-def review(prof: dict, scan: dict, facts: dict, mutate: dict) -> dict:
+def sturdy(hits: list[dict], seated: list[dict]) -> None:
+    """重みは仮定なので、別の数え方でも上位に残るかを調べる（4通り中いくつで上位5件に入るか）。"""
+    w = {p["id"]: p["weight"] for p in seated}
+    ways = [lambda i: i["score"], lambda i: i["severity"] * len(i["people"]),
+            lambda i: i["severity"] * max((w[p] for p in i["people"]), default=0), lambda i: i["severity"]]
+    for i in hits:
+        i["ways"] = 0
+    for f in ways:
+        cut = sorted((f(i) for i in hits), reverse=True)[:5]
+        for i in hits:
+            i["ways"] += bool(cut) and f(i) >= cut[-1]
+
+
+def review(prof: dict, scan: dict, facts: dict, mutate: dict, notes: dict | None = None, today: str | None = None) -> dict:
     issues = load(DATA / "issues.json")["issues"]
     people = load(DATA / "roster.json")["personas"]
-    unknown_codes = [c for c in facts if c not in issues]
-    if unknown_codes:
-        raise SystemExit(f"facts に知らない判定がある：{unknown_codes}")
+    notes = notes or {}
+    bad = [c for c in [*facts, *(a.get("code") for a in notes.get("accepted", []))] if c not in issues]
+    if bad:
+        raise SystemExit(f"知らない判定がある：{bad}")
     seated, need = [], {}
     for p in people:
         ok, q = applies(p["applies"], prof)
@@ -69,92 +85,123 @@ def review(prof: dict, scan: dict, facts: dict, mutate: dict) -> dict:
             seated.append(p)
         for k in q:
             need.setdefault(k, []).append(p["id"])
-    out = {"hit": [], "pass": [], "unchecked": [], "na": [], "overruled": []}
+    out = {"hit": [], "pass": [], "unchecked": [], "na": [], "overruled": [], "accepted": []}
+    keep = {a["code"]: a for a in notes.get("accepted", []) if a.get("why") and a.get("until") and a["until"] >= (today or dt.date.today().isoformat())}
     for c, i in issues.items():
         ok, q = applies(i["applies"], prof)
         if not ok:
-            out["na"].append({"code": c, "why": f"未回答：{'、'.join(sorted(q))}" if q else "このアプリの条件では対象外"})
+            out["na"].append({"code": c, "name": i["name"], "why": f"未回答：{'、'.join(sorted(q))}" if q else "このアプリの条件では対象外"})
             continue
         auto = scan.get("facts", {}).get(c)
-        r = dict(auto) if auto else {"status": "unchecked", "evidence": "手で確かめる" if i["how"] == "hand" else "まだ調べていない"}
+        r = dict(auto) if auto else {"status": "unchecked", "evidence": ""}
+        basis = "自動"
         if c == "D3" and mutate:
-            r = {"status": mutate["status"], "evidence": mutate["evidence"]}
+            r, basis = {"status": mutate["status"], "evidence": mutate["evidence"]}, "壊して確認"
+        if c == "D3" and not mutate and scan.get("test_files") == 0:
+            r = {"status": "na", "evidence": "テストがない。先に D1 を直す"}
         if c in facts:
             h = facts[c]
             if not isinstance(h.get("hit"), bool) or not h.get("evidence"):
                 raise SystemExit(f"facts {c}: hit（true / false）と evidence が要る")
             new = "hit" if h["hit"] else "pass"
             if auto and auto["status"] in ("hit", "pass") and auto["status"] != new:
-                out["overruled"].append(f"{c}：自動の結果（{auto['evidence']}）を、手の確認（{h['evidence']}）で置き換えた")
-            r = {"status": new, "evidence": "手で確認：" + h["evidence"], "not_shown": h.get("not_shown")}
+                out["overruled"].append(f"{c} {i['name']}：自動の結果（{auto['evidence']}）を、手の確認（{h['evidence']}）で置き換えた")
+            r, basis = {"status": new, "evidence": h["evidence"], "not_shown": h.get("not_shown")}, "手で確認"
+        if r["status"] == "na":
+            out["na"].append({"code": c, "name": i["name"], "why": r["evidence"]})
+            continue
         hurt = [p for p in seated if c in p["codes"]]
-        score = i["severity"] * sum(p["weight"] for p in hurt)
-        out[r["status"]].append({"code": c, **{k: i[k] for k in ("name", "severity", "effort", "fix")}, "evidence": r["evidence"],
-                                 "not_shown": r.get("not_shown") or i["not_shown"], "people": [p["id"] for p in hurt], "score": score})
+        row = {"code": c, **{k: i[k] for k in ("stage", "name", "severity", "effort", "fix", "lead", "trouble")}, "evidence": r["evidence"], "basis": basis,
+               "look": i.get("look") or {"mutate": "テストがあれば mutate_check.py で壊してみる"}.get(i["how"], ""),
+               "not_shown": r.get("not_shown") or i["not_shown"], "people": [p["id"] for p in hurt], "score": i["severity"] * sum(p["weight"] for p in hurt)}
+        if r["status"] == "hit" and c in keep:
+            out["accepted"].append({**row, "why": keep[c]["why"], "until": keep[c]["until"]})
+        else:
+            out[r["status"]].append(row)
     for k in ("hit", "unchecked"):
-        out[k].sort(key=lambda x: (-x["score"], -x["severity"], x["code"]))
+        out[k].sort(key=lambda x: (-x["score"], -x["severity"], int(x["code"][1:])))
+    sturdy(out["hit"], seated)
     out["seated"], out["need"] = seated, need
     out["left"] = [p["id"] for p in people if p not in seated]
     return out
 
 
-def write(r: dict, prof: dict, scan: dict, notes: dict) -> str:
+def write(r: dict, scan: dict, notes: dict, detail: str) -> str:
+    """最初に読む報告。スマホで読み切れる長さにし、根拠の全部は詳細に置く。"""
     title = {p["id"]: p["title"] for p in r["seated"]}
-    names = {c: i["name"] for c, i in load(DATA / "issues.json")["issues"].items()}
-    spec = load(DATA / "profile.json")
+    stages, spec = load(DATA / "issues.json")["stages"], load(DATA / "profile.json")
     L = [f"# アプリ開発の審査：{scan.get('root', '')}", "",
-         f"見つかった問題 {len(r['hit'])}件、合格 {len(r['pass'])}件、**未確認 {len(r['unchecked'])}件**、対象外 {len(r['na'])}件。座った人物像は{len(r['seated'])}人。", "",
+         f"問題 {len(r['hit'])}件、合格 {len(r['pass'])}件、**未確認 {len(r['unchecked'])}件**、直さないと決めたもの {len(r['accepted'])}件、対象外 {len(r['na'])}件。", "",
          "## 先に直す3つ", ""]
     for n, i in enumerate(r["hit"][:3], 1):
-        who = "、".join(title[p] for p in i["people"][:3]) or "—"
-        L += [f"{n}. **{i['name']}**（{i['code']}、手間：{i['effort']}）", f"   - 事実：{i['evidence']}", f"   - 困る人：{who}", f"   - 直し方：{i['fix']}"]
+        guard = any(p["id"] == i["lead"] and p["stance"] == "guard" for p in r["seated"])
+        who = title.get(i["lead"]) or (title[i["people"][0]] if i["people"] else "—")
+        L += [f"{n}. **{i['name']}**（{i['code']}・{i['stage']}、手間：{i['effort']}）", f"    - 事実（{i['basis']}）：{i['evidence']}",
+              f"    - 放っておくと：{i['trouble']}", f"    - {'狙ってくる人' if guard else '最初に困る人'}：{who}", f"    - 直し方：{i['fix']}",
+              f"    - 順番の確かさ：4通りの数え方のうち{i['ways']}通りで上位5件"]
     if not r["hit"]:
         L.append("調べた範囲では見つからなかった。「問題がない」ではない。未確認の一覧を見る。")
     L += ["", "## 決めてほしいこと", ""]
     decs = notes.get("decisions", [])
-    if decs:
-        L += ["| 代わりに決めたこと | ほかの選び方 | 違っていたら | 同意 |", "|---|---|---|---|"]
-        L += [f"| {esc(d.get('what'))} | {esc(d.get('instead_of'))} | {esc(d.get('if_wrong'))} | {'済み' if d.get('confirmed') is True else '**未確認**'} |" for d in decs]
-    for k, ids in sorted(r["need"].items()):
-        L.append(f"- 未回答の質問「{spec[k]['q']}」：答えると、{len(ids)}人が加わるかもしれない")
+    L += [f"- {'（同意済み）' if d.get('confirmed') is True else '**（未確認）**'}{esc(d.get('what'))}。違っていたら：{esc(d.get('if_wrong'))}" for d in decs]
+    L += [f"- 未回答の質問「{spec[k]['q']}」：答えると、{len(ids)}人が加わるかもしれない" for k, ids in sorted(r["need"].items())]
     L += [f"- {x}" for x in r["overruled"]]
     if not decs and not r["need"] and not r["overruled"]:
         L.append("- 記録なし。審査では必ず何かを代わりに決めている。notes.json に書く")
-    L += ["", "## 見つかった問題（点の高い順）", "", "| 判定 | 問題 | 点 | 重さ | 困る人 | 事実 | 直し方 | 手間 |", "|---|---|---|---|---|---|---|---|"]
-    L += [f"| {i['code']} | {i['name']} | {i['score']} | {i['severity']} | {esc('、'.join(title[p] for p in i['people']))} | {esc(i['evidence'])} | {esc(i['fix'])} | {i['effort']} |" for i in r["hit"]] or ["| — | なし | | | | | | |"]
-    L += ["", "## 未確認（問題なしではない）", ""] + ([f"- **{i['code']} {i['name']}**：{i['evidence']}" for i in r["unchecked"]] or ["- なし"])
-    L += ["", "## 合格と、合格が示していないこと", "", "| 判定 | なかった問題 | わかったこと | 示していないこと |", "|---|---|---|---|"]
-    L += [f"| {i['code']} | {i['name']} | {esc(i['evidence'])} | {esc(i['not_shown'])} |" for i in r["pass"]] or ["| — | なし | | |"]
+    L += ["", "## 段階ごとの結果", "", "●は問題、？は未確認（問題なしではない）、○は調べて見つからなかったもの。", ""]
+    for s, t in stages.items():
+        rows = [(m, i) for k, m in (("hit", "●"), ("unchecked", "？"), ("pass", "○")) for i in r[k] if i["stage"] == s]
+        L += [f"### {s}（{t}）", ""] + ([f"- {m} {'見つからない：' if m == '○' else ''}{i['name']}（{i['code']}{'、手間：' + i['effort'] if m == '●' else ''}）" for m, i in rows] or ["- このアプリには当てはまらない"]) + [""]
+    if r["accepted"]:
+        L += ["## 直さないと決めたもの", ""] + [f"- **{i['name']}**（{i['code']}）：{i['why']}。見直す日：{i['until']}" for i in r["accepted"]] + [""]
+    return "\n".join(L + foot(scan) + [f"- すべての根拠・直し方・人物像は `{detail}` にある"]) + "\n"
+
+
+def foot(scan: dict) -> list[str]:
+    return ["## 作り方と限界", "",
+            f"- persona-appdev {VERSION}、測った日 {scan.get('date', '不明')}、対象の版 {scan.get('commit') or '不明'}、脆弱性の問い合わせ {'あり' if scan.get('audit') else 'なし'}",
+            "- 「自動」は決まった書き方を探しただけ、「手で確認」は人か AI が見た、「壊して確認」は実際に動かした",
+            "- 順番は仮定の重みで決めた目安。人物像は実際の利用者や専門家の代わりではない"]
+
+
+def write_detail(r: dict, prof: dict, scan: dict, notes: dict) -> str:
+    title = {p["id"]: p["title"] for p in r["seated"]}
+    meta = load(DATA / "issues.json")
+    names, stages = {c: i["name"] for c, i in meta["issues"].items()}, meta["stages"]
+    L = [f"# 審査の詳細：{scan.get('root', '')}", "", "## 問題", ""]
+    for s in stages:
+        for i in [x for x in r["hit"] if x["stage"] == s]:
+            if f"### {s}" not in L:
+                L += [f"### {s}", ""]
+            L += [f"- **{i['name']}**（{i['code']}、点 {i['score']}、手間：{i['effort']}）", f"    - 事実（{i['basis']}）：{i['evidence']}", f"    - 放っておくと：{i['trouble']}",
+                  f"    - 困る人：{'、'.join(title[p] for p in i['people']) or 'この条件では、座っている人がいない'}", f"    - 直し方：{i['fix']}"]
+        if f"### {s}" in L:
+            L.append("")
+    if not r["hit"]:
+        L += ["- なし", ""]
+    L += ["## 未確認の調べ方", ""] + ([f"- **{i['name']}**（{i['code']}・{i['stage']}）：{i['look'] or i['evidence']}" for i in r["unchecked"]] or ["- なし"])
+    L += ["", "## 合格と、合格が示していないこと", ""] + ([f"- **{i['name']}**（{i['code']}・{i['stage']}）は見つからない（{i['basis']}）：{i['evidence']}。示していないこと：{i['not_shown']}" for i in r["pass"]] or ["- なし"])
     L += ["", "## 予想と結果", ""]
     preds = notes.get("predictions", [])
     if preds:
-        where = {i["code"]: s for s, t in (("hit", "見つかった"), ("pass", "なかった"), ("unchecked", "**未確認**")) for i in r[s]}
-        label = {"hit": "見つかった", "pass": "なかった", "unchecked": "**未確認**"}
-        L += ["| 予想した問題 | 予想した人 | 理由 | 結果 |", "|---|---|---|---|"]
+        where = {i["code"]: k for k in ("hit", "pass", "unchecked", "accepted") for i in r[k]}
+        label = {"hit": "見つかった", "accepted": "見つかった", "pass": "なかった", "unchecked": "**未確認**"}
         for p in preds:
             if p.get("code") not in names:
                 raise SystemExit(f"notes の予想に知らない判定がある：{p.get('code')}")
-            L.append(f"| {p['code']} {names[p['code']]} | {esc(p.get('by'))} | {esc(p.get('why'))} | {label.get(where.get(p['code']), '対象外')} |")
-        miss = [i["code"] + " " + i["name"] for i in r["hit"] if i["code"] not in {p["code"] for p in preds}]
+            L.append(f"- {names[p['code']]}（{p['code']}）：{label.get(where.get(p['code']), '対象外')}。予想した人：{esc(p.get('by'))}、理由：{esc(p.get('why'))}")
+        miss = [f"{i['name']}（{i['code']}）" for i in r["hit"] if i["code"] not in {p["code"] for p in preds}]
         L += ["", "予想していなかった問題：" + ("、".join(miss) or "なし")]
     else:
         L.append("記録なし。測る前の予想がないと、この結果への「やっぱり」は当てにならない。")
+    L += ["", "## 代わりに決めたこと", ""] + ([f"- {esc(d.get('what'))}。ほかの選び方：{esc(d.get('instead_of'))}" for d in notes.get("decisions", [])] or ["- 記録なし"])
     L += ["", "## 手での確かめ直し", ""]
-    sp = notes.get("spot_checks", [])
-    if sp:
-        L += ["| 主張 | 確かめ方 | 見えたもの | 一致 |", "|---|---|---|---|"]
-        L += [f"| {esc(s.get('claim'))} | {esc(s.get('how'))} | {esc(s.get('seen'))} | {'はい' if s.get('agrees') is True else '**いいえ**' if s.get('agrees') is False else '**未実施**'} |" for s in sp]
-    else:
-        L.append("記録なし。合格した項目も1つ含めて、3件以上を手で確かめる。")
-    L += ["", "## 座った人物像", "", "| 人物像 | 重み | 気にすること |", "|---|---|---|"]
-    L += [f"| {p['title']} | {p['weight']} | {p['asks']} |" for p in r["seated"]]
-    L += ["", f"座らなかった人物像：{len(r['left'])}人。対象外の判定：" + ("、".join(f"{x['code']}（{x['why']}）" for x in r["na"]) or "なし"),
-          "", "## 仮定と限界", "",
-          "- 点は「重さ × 困る人の重みの和」。重さ、重み、基準値" + (f"（{'、'.join(f'{k}={v}' for k, v in scan['limits'].items())}）" if scan.get("limits") else "") + "は仮定で、順番の目安にしか使えない。",
-          "- 人物像は原型で、実際の利用者や専門家の代わりではない。",
-          "- 自動の検査は決まった書き方だけを探す。見つからないことは、ないことの証明ではない。",
-          "- 安全や法律の最終判断は、専門の道具と専門家で確かめる。"]
-    return "\n".join(L) + "\n"
+    L += [f"- {'一致' if s.get('agrees') is True else '**不一致**' if s.get('agrees') is False else '**未実施**'}：{esc(s.get('claim'))}。確かめ方：{esc(s.get('how'))}。見えたもの：{esc(s.get('seen'))}" for s in notes.get("spot_checks", [])] or ["記録なし。合格した項目も1つ含めて、3件以上を手で確かめる。"]
+    L += ["", "## 座った人物像", ""] + [f"- **{p['title']}**（重み {p['weight']}）：{p['scene']}。聞くこと：{p['asks']}。納得する証拠：{p['proof']}。見落としがちなこと：{p['blind']}" for p in r["seated"]]
+    L += ["", f"座らなかった人物像：{len(r['left'])}人。", "", "## 対象外", ""] + ([f"- {x['name']}（{x['code']}）：{x['why']}" for x in r["na"]] or ["- なし"])
+    lim = "、".join(f"{k}={v}" for k, v in scan.get("limits", {}).items())
+    return "\n".join(L + [""] + foot(scan) + [f"- 点は「重さ × 困る人の重みの和」。重さ、重み、基準値（{lim}）は仮定",
+        f"- 答えた質問：{'、'.join(f'{k}={json.dumps(v, ensure_ascii=False)}' for k, v in prof.items() if not k.startswith('_')) or 'なし'}"]) + "\n"
 
 
 def main() -> None:
@@ -177,11 +224,13 @@ def main() -> None:
         ap.error("profile.json と scan.json が要る（質問は --questions）")
     prof, scan, notes = load(a.profile), load(a.scan), load(a.notes)
     check_profile(prof, spec)
-    r = review(prof, scan, load(a.facts), load(a.mutate))
-    a.out.write_text(write(r, prof, scan, notes), encoding="utf-8")
+    r = review(prof, scan, load(a.facts), load(a.mutate), notes, scan.get("date"))
+    detail = a.out.with_name(a.out.stem + "_detail" + a.out.suffix)
+    a.out.write_text(write(r, scan, notes, detail.name), encoding="utf-8")
+    detail.write_text(write_detail(r, prof, scan, notes), encoding="utf-8")
     if a.json:
         a.json.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"問題{len(r['hit'])}、合格{len(r['pass'])}、未確認{len(r['unchecked'])}、対象外{len(r['na'])}、人物像{len(r['seated'])} -> {a.out}")
+    print(f"問題{len(r['hit'])}、合格{len(r['pass'])}、未確認{len(r['unchecked'])}、対象外{len(r['na'])}、人物像{len(r['seated'])} -> {a.out}、{detail.name}")
 
 
 if __name__ == "__main__":

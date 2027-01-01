@@ -10,5 +10,7 @@
  "external_assets": {"q": "他人や AI が作った絵・3D・音・文字・データを使いますか", "values": [true, false], "ja": ["はい", "いいえ"]},
  "ai_written": {"q": "コードのどれくらいを AI が書きましたか", "values": ["none", "some", "most"], "ja": ["なし", "一部", "ほとんど"]},
  "oss": {"q": "コードを公開し、他人に使ってもらいますか", "values": [true, false], "ja": ["はい", "いいえ"]},
- "portfolio": {"q": "作品として人に見せますか", "values": [true, false], "ja": ["はい", "いいえ"]}
+ "portfolio": {"q": "作品として人に見せますか", "values": [true, false], "ja": ["はい", "いいえ"]},
+ "accounts": {"q": "利用者はログインしますか", "values": [true, false], "ja": ["はい", "いいえ"]},
+ "ai_feature": {"q": "アプリの中で AI を呼びますか", "values": [true, false], "ja": ["はい", "いいえ"]}
 }
