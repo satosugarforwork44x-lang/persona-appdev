@@ -10,17 +10,27 @@
 
 | やること | 中身 |
 |---|---|
-| 性格を聞く | 15問の質問で、対象の判定と座る人を決める |
+| 性格を聞く | 16問の質問で、対象の判定と座る人を決める |
 | 測る | 技術選び、画面の土台、サーバー側、テスト、公開、保守、権利と安全の8段階。。読むだけで、コードは実行しない |
 | わざと壊す | 写しの計算を間違えさせ、テストが気づくかを調べる |
 | 順番をつける | 47種類の人物像の重みで、判定 D1〜D54 を並べる |
 | 正直に報告する | 短い報告と詳しい報告に分け、未確認、合格が示していないこと、代わりに決めたことを出す |
+
+## 段階ごとの使い方
+
+| 段階 | すること | 出るもの |
+|---|---|---|
+| 構想（コードはまだ） | 先に決めることを選ぶ。合否は出さない | `PLAN.md` |
+| 作りかけ | 今直さないと高くつくものだけ見る | `REVIEW.md`（絞った版） |
+| 完成・公開ずみ | 測って、直す順番を出す | `REVIEW.md` と詳細 |
 
 ## 使い方
 
 Claude のスキルとして使うのが基本です（入口は `SKILL.md`）。スクリプトだけでも動きます（Python 3.11 以上、追加の部品なし）。
 
 ```bash
+python3 scripts/plan.py --template -o idea.json                     # 構想：用紙を書き、次の行で点検
+python3 scripts/plan.py profile.json idea.json -o PLAN.md
 python3 scripts/review.py --questions                              # 質問を見て profile.json を書く
 python3 scripts/scan_repo.py ../my-app -o scan.json --audit         # 測る（--audit は部品名を外部へ問い合わせる）
 python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json   # テストがあるとき
@@ -45,6 +55,7 @@ bash examples/selftest.sh                                          # このス�
 | `references/bibliography.md` | 文献と仮定 |
 | `scripts/scan_repo.py` | 測る |
 | `scripts/mutate_check.py` | わざと壊す |
+| `scripts/plan.py`、`data/concept.json`、`references/concept.md` | 構想の点検と、その問い |
 | `scripts/review.py` | 順番をつけて報告する |
 | `scripts/gen_docs.py`、`scripts/check_docs.py` | 文書を作り直す、食い違いを調べる |
 | `scripts/build_skill.py` | `.skill` ファイルを作る |

@@ -1,4 +1,5 @@
 {
+ "stage": {"q": "今どの段階ですか", "values": ["idea", "building", "done"], "ja": ["構想だけ（コードはまだ）", "作りかけ（まだ人に渡していない）", "完成・公開ずみ"]},
  "scale": {"q": "作る人は何人ですか", "values": ["solo", "small_team", "org"], "ja": ["1人", "数人", "会社・組織"]},
  "exposure": {"q": "誰が使えますか", "values": ["private", "internal", "public"], "ja": ["自分だけ", "社内・仲間", "誰でも"]},
  "lifetime": {"q": "使い続けますか", "values": ["throwaway", "maintained"], "ja": ["試作・使い捨て", "直しながら使い続ける"]},

@@ -39,7 +39,10 @@ def docs() -> dict[str, str]:
                       f"- 見落としがちなこと：{p['blind']}", f"- 見る判定：{', '.join(p['codes'])}", f"- 座る条件：{cond(p['applies'], spec)}\n"]
     c = [head + f"# 最初に聞く質問（{len(spec)}問）\n", "答えで、座る人物像と対象の判定が決まる。個人の小さなアプリに会社向けの基準を当てないための段階なので、飛ばさない。わからない項目は書かずに残す。報告に「答えると何人加わるか」が出る。platform は配列で複数書ける。\n", "| 項目 | 質問 | 答え |", "|---|---|---|"]
     c += [f"| `{k}` | {s['q']} | " + " / ".join(f"{j} `{json.dumps(v)}`" for j, v in zip(s["ja"], s["values"])) + " |" for k, s in spec.items()]
-    return {"issues.md": "\n".join(a) + "\n", "roster.md": "\n".join(b).rstrip() + "\n", "app_profile.md": "\n".join(c) + "\n"}
+    con = load("concept.json")
+    e = [head + "# 構想のときの問い\n", con["note"] + "\n", "## 構想の芯\n"] + [f"- {t}（`{k}`）" for k, t in con["core"].items()] + ["\n## 作る前の問い\n"]
+    e += [f"- **{q['q']}**（{q['code']}・{q['kind']}）後からだと：{q['later']}。考え方：{q['hint']}。対象：{cond(q['applies'], spec)}" for q in con["questions"]]
+    return {"concept.md": "\n".join(e) + "\n", "issues.md": "\n".join(a) + "\n", "roster.md": "\n".join(b).rstrip() + "\n", "app_profile.md": "\n".join(c) + "\n"}
 
 
 def main() -> None:
@@ -47,6 +50,7 @@ def main() -> None:
     codes = set(load("issues.json")["issues"])
     for p in load("roster.json")["personas"]:
         bad += [f"{p['id']}: 知らない判定 {c}" for c in p["codes"] if c not in codes]
+    bad += [f"構想の問い {q['code']}: 知らない判定" for q in load("concept.json")["questions"] if q["code"] not in codes]
     seen = {c for p in load("roster.json")["personas"] for c in p["codes"]}
     bad += [f"{c}: 気にする人物像がいない" for c in codes - seen]
     # 人物像の質：同じ目の人を2人置かない。どの段階にも、困る人と確かめる人がいる。

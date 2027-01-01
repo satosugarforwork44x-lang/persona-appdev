@@ -10,6 +10,11 @@ python3 ../scripts/mutate_check.py "$OUT/good" mutations.example.json -o "$OUT/m
 python3 ../scripts/mutate_check.py "$OUT/weak" mutations.example.json -o "$OUT/m-weak.json"
 python3 ../scripts/review.py profile.example.json "$OUT/bad.json" --facts facts.example.json --notes notes.example.json --json "$OUT/r.json" -o "$OUT/BAD.md"
 python3 ../scripts/review.py profile.example.json "$OUT/weak.json" --mutate "$OUT/m-weak.json" --json "$OUT/w.json" -o "$OUT/WEAK.md"
+# 段階の分かれ道：構想・作りかけ・完成
+echo '{"stage": "idea", "platform": ["mobile"], "os": ["android"], "exposure": "public", "stores_data": "device", "accounts": false}' > "$OUT/idea.p.json"
+python3 ../scripts/plan.py "$OUT/idea.p.json" idea.example.json -o "$OUT/PLAN.md"
+python3 -c "import json,sys; p=json.load(open('profile.example.json')); p['stage']='building'; json.dump(p, open(sys.argv[1],'w'))" "$OUT/building.p.json"
+python3 ../scripts/review.py "$OUT/building.p.json" "$OUT/bad.json" --idea idea.example.json --json "$OUT/b.json" -o "$OUT/BUILD.md"
 echo '{"lifetime": "throwaway", "scale": "solo", "exposure": "private", "platform": ["cli"]}' > "$OUT/tiny.json"
 python3 ../scripts/review.py "$OUT/tiny.json" "$OUT/bad.json" --json "$OUT/t.json" -o "$OUT/TINY.md"
 OUT="$OUT" python3 - <<'PY'
@@ -28,6 +33,12 @@ for app, codes_ in {"ios": {"D47"}, "android": {"D7", "D47"}, "desktop": {"D49",
     b, g = (j(f"{app}_{k}.json")["facts"] for k in ("bad", "good"))
     for c in codes_:
         assert b[c]["status"] == "hit" and g[c]["status"] == "pass", (app, c, b[c], g[c])
+# 構想では合否を出さず、わからないことを残し、否定されたこと（ログイン）は聞かない
+plan, build = (o / "PLAN.md").read_text(encoding="utf-8"), (o / "BUILD.md").read_text(encoding="utf-8")
+assert "ログイン" not in plan and "AI が間違えたら" not in plan and "アプリの中で AI を呼びますか" in plan and plan.count("12人いるか") == 1 and "12人" in plan and "やめるか作り直すか" in plan and "脆弱性" not in plan and len(plan) < 2500, len(plan)
+b = j("b.json")
+assert {"D7", "D16", "D1"} <= {i["code"] for i in b["hit"]} and {"D11", "D42", "D20"} <= {i["code"] for i in b["later"]}, "作りかけの絞り込み"
+assert "構想で決めたことと、今の実物" in build and j("r.json")["later"] == []
 # 公開を止めるものが先に来る
 order = [i["code"] for i in j("r.json")["hit"]]
 assert order.index("D2") > max(order.index("D1"), order.index("D45")), "テストを作る前に、自動化を勧めている"
@@ -50,6 +61,7 @@ assert "事実（自動）" in md and "事実（手で確認）" in md and "測�
 # 直さないと決めたものは、期限まで順番から外れ、期限が過ぎたら戻る
 assert "D32" in codes(r, "accepted") and "D42" in codes(r, "hit"), codes(r, "accepted")
 import subprocess, sys
+assert subprocess.run([sys.executable, "../scripts/review.py", str(o / "idea.p.json"), str(o / "bad.json"), "-o", str(o / "x.md")], capture_output=True).returncode, "構想なのに測ってしまう"
 (o / "p.json").write_text('{"scale": "huge"}')
 assert subprocess.run([sys.executable, "../scripts/review.py", str(o / "p.json"), str(o / "bad.json"), "-o", str(o / "x.md")], capture_output=True).returncode
 print("自己テスト ok：欠点25種を検出、直した版は0件、甘いテストを検出、試作では3件だけ")
