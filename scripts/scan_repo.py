@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import colorsys
 import datetime as dt
 import fnmatch
 import json
@@ -22,7 +23,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-LIMITS = {"file_lines": 600, "vague_share": 0.3, "vague_min": 5, "asset_kb": 500, "colors": 24, "eol_days": 180}  # すべて仮定
+LIMITS = {"file_lines": 600, "vague_share": 0.3, "vague_min": 5, "asset_kb": 500, "colors": 24, "eol_days": 180, "template_signs": 4, "font_sizes": 14, "radii": 6}  # すべて仮定
 CODE = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte", ".py", ".rb", ".go", ".rs", ".java", ".kt", ".swift", ".php", ".cs", ".dart"}
 SKIP = re.compile(r"(^|/)(node_modules|vendor|third_party|dist|build|\.venv|venv|__pycache__|\.git)(/|$)|\.min\.(js|css)$|\.bundle\.js$")
 TEST = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]+|[^/]+_test|[^/]+\.(test|spec))\.[a-z]+$|(^|/)selftest", re.I)
@@ -77,6 +78,57 @@ def line(text: str, pos: int) -> int:
 
 def some(xs: list, n: int = 5) -> str:
     return "、".join(map(str, xs[:n])) + (f" ほか{len(xs) - n}件" if len(xs) > n else "")
+
+
+def hsl(hex_: str) -> tuple[float, float, float]:
+    h = hex_.lstrip("#")
+    h = "".join(c * 2 for c in h) if len(h) == 3 else h[:6]
+    hue, light, sat = colorsys.rgb_to_hls(*(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+    return hue * 360, sat, light
+
+
+def template_signs(css: str, markup: str) -> tuple[list[str], list[str]]:
+    """見慣れた型の特徴を数える（references/design_review.md）。戻り値は（グラデーション型, 生成り・編集風の型）。"""
+    both = css + markup
+    # 色を選ぶ部品の虹色（色が5つ以上、または円錐形）は飾りではないので数えない
+    grads = [g for g in re.findall(r"(?:linear|radial)-gradient\([^;{}]*", css) if len(re.findall(r"#[0-9a-fA-F]{3,6}\b", g)) < 5]
+    colors = re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", css)
+    tones = [hsl(c) for c in colors]
+    bg = [hsl(c) for c in re.findall(r"(?:background(?:-color)?|--(?:bg|background|paper|surface|cream|base|canvas)[\w-]*)\s*:\s*(#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b)", css, re.I)]
+    cream = any(l > 0.92 and 20 <= h <= 70 and s > 0.08 for h, s, l in bg)
+    dark = any(l < 0.08 for _, _, l in bg)
+    clay = any(8 <= h <= 30 and s > 0.35 and 0.4 < l < 0.72 for h, s, l in tones)
+    acid = any(65 <= h <= 150 and s > 0.7 and 0.45 < l < 0.75 for h, s, l in tones)
+    radii = re.findall(r"border-radius\s*:\s*([^;}]+)", css)
+    same = max((radii.count(r) for r in set(radii)), default=0)
+    soft = len(re.findall(r"box-shadow\s*:[^;}]*rgba?\(\s*0[ ,]+0[ ,]+0[ ,/]+0?\.(?:0\d|1[0-2]?)\s*\)", css))
+    visible = re.sub(r"<(script|style)\b.*?</\1>", "", markup, flags=re.S | re.I)
+    emoji = len(re.findall(r"<(?:h[1-4]|button|summary)\b[^>]*>\s*(?:<[^>]+>\s*)*[\U0001F300-\U0001FAFF\u2728\u26A1]", visible))
+    first = [
+        (any(235 <= h <= 300 and s > 0.35 for g in grads for h, s, _ in map(hsl, re.findall(r"#[0-9a-fA-F]{6}\b", g))) or re.search(r"\bfrom-(?:purple|indigo|violet|fuchsia)-", markup), "紫のグラデーション"),
+        (re.search(r"background-clip\s*:\s*text", css) and grads or re.search(r"bg-clip-text", markup), "グラデーションの文字"),
+        (len(re.findall(r"(?:box|text)-shadow\s*:[^;}]*?\b0\s+0\s+(?:1[2-9]|[2-9]\d)px", css)) >= 2, "光るような影"),
+        (len(re.findall(r"(?<!-)backdrop-filter\s*:\s*[^;}]*blur", css)) >= 3 or markup.count("backdrop-blur") >= 3, "すりガラスの面"),
+        (re.search(r"font-family\s*:\s*[\"']?(?:Inter|Geist)\b|--[\w-]*(?:font|sans)[\w-]*\s*:\s*[\"']?(?:Inter|Geist)\b", css), "Inter などの定番の書体"),
+        (emoji >= 3, f"見出しやボタンの絵文字（{emoji}か所）"),
+        (len(radii) >= 6 and same / len(radii) >= 0.6 and soft >= 2, "同じ丸みの角と薄い影のカードの並び"),
+        (len(re.findall(r":hover[^{}]*\{[^}]*translateY\(\s*-", css)) + markup.count("hover:-translate-y") >= 2, "触れると浮くカード"),
+        (len(re.findall(r"border-(?:left|inline-start)\s*:\s*[3-6]px\s+solid", css)) >= 2, "左だけ色の線が付いた囲み"),
+    ]
+    second = [
+        (cream and clay, "生成りの背景と素焼き色"),
+        (cream and re.search(r"serif\b", re.sub(r"sans-serif", "", css)), "生成りの背景とセリフ体・明朝体の見出し"),
+        (dark and acid, "ほぼ黒の背景に、蛍光色を1色"),
+        (len(re.findall(r"letter-spacing\s*:\s*0?\.(?:[1-9]\d?)em", css)) >= 5 or len(re.findall(r"text-transform\s*:\s*uppercase", css)) >= 3 or len(re.findall(r"class=[\"'][^\"']*\b(?:eyebrow|kicker|overline)", both)) >= 3, "字間を広げた小さな見出し"),
+        (len(set(re.findall(r">\s*(0[1-9])\s*<", visible))) >= 3, "01・02・03 の番号"),
+        (len(re.findall(r"[→↗]\s*</(?:a|button|span)>", visible)) >= 3, "文の終わりの矢印"),
+        (len(re.findall(r">[^<>]{1,30} · [^<>]{1,30} · ", visible)) >= 2, "中点でつないだ短い言葉"),
+    ]
+    return [t for ok, t in first if ok], [t for ok, t in second if ok]
+
+
+SYNONYMS = [("保存", "セーブ"), ("削除", "消去"), ("設定", "オプション", "環境設定"), ("ログイン", "サインイン"), ("新規登録", "サインアップ", "アカウント作成"), ("検索", "探す", "さがす"), ("書き出し", "エクスポート", "出力"), ("読み込み", "インポート", "取り込み")]
+VAGUE_LABEL = re.compile(r"^(ok|はい|送信|実行|決定|こちら|ここをクリック|詳しくはこちら|詳細|もっと見る|クリック|submit|click here|go|learn more|read more|get started)$", re.I)
 
 
 def call_text(text: str, start: int) -> str:
@@ -393,6 +445,74 @@ def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None 
         raw = re.sub(r"--[\w-]+\s*:[^;}]+", "", "\n".join(texts[n] for n in css))
         colors = {c.lower() for c in re.findall(r"(?<![\w&/])#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b(?=[^{}]*[;}])", raw)}
         put("D32", "hit" if len(colors) > LIMITS["colors"] else "pass", f"名前を付けずに直書きした色が{len(colors)}色（目安は{LIMITS['colors']}色まで）")
+
+    # D55・D56 見た目の型と、文字・角の決まり
+    markup = "\n".join(texts[n] for n in names if texts[n] and n not in tests and (n.endswith((".html", ".jsx", ".tsx", ".vue", ".svelte")) or n in src and "<" in texts[n]))
+    if not css and not html:
+        put("D55", "na", "画面の見た目の定義がない")
+        put("D56", "na", "画面の見た目の定義がない")
+    else:
+        style = "\n".join(texts[n] for n in css)
+        old, new = template_signs(style, markup)
+        n_signs = len(old) + len(new)
+        kinds = "。".join(x for x in (f"グラデーション型：{'、'.join(old)}" if old else "", f"生成り・編集風（Claude 型）：{'、'.join(new)}" if new else "") if x)
+        core = len(new) >= 2 and any("生成り" in x for x in new)  # 生成り＋もう1つで、Claude 型の中心がそろう
+        put("D55", "hit" if n_signs >= LIMITS["template_signs"] or core else "pass",
+            f"調べた16の特徴のうち{n_signs}つ" + (f"。{kinds}" if kinds else "") + "。だれが作ったかの判定ではない", old + new)
+        plain = re.sub(r"--[\w-]+\s*:[^;}]+", "", style)
+        sizes = {x.strip() for x in re.findall(r"font-size\s*:\s*([\d.]+(?:px|rem|em))", plain)}
+        rad = {x.strip() for x in re.findall(r"border-radius\s*:\s*([\d.]+(?:px|rem|em))\s*[;}]", plain)}
+        over = len(sizes) > LIMITS["font_sizes"] or len(rad) > LIMITS["radii"]
+        put("D56", "hit" if over else "pass", f"文字の大きさ{len(sizes)}種（目安{LIMITS['font_sizes']}まで）、角の丸み{len(rad)}種（目安{LIMITS['radii']}まで）")
+
+    # D59 行き先のないリンク
+    if not html:
+        put("D59", "na", "画面（HTML）がない")
+    else:
+        everything = "\n".join(texts[n] for n in names if texts[n] and Path(n).suffix in CODE | {".html"})
+        ids = set(re.findall(r"\bid\s*=\s*[\"'`]([^\"'`${}]+)", everything)) | set(re.findall(r"\bname=[\"']([^\"']+)", everything)) | set(re.findall(r"data-(?:page|route|view)=[\"']([^\"']+)", everything))
+        routed = bool(re.search(r"hashchange|location\.hash|createHashRouter", everything))
+        dead, linked = [], set()
+        for n in html:
+            for m in re.finditer(r"<a\b[^>]*\bhref\s*=\s*[\"']([^\"']*)[\"']", texts[n], re.I):
+                h, at = m.group(1).strip(), f"{n}:{line(texts[n], m.start())}"
+                if h in ("", "#") or h.lower().startswith("javascript:"):
+                    dead.append(f"{at}（行き先なし）")
+                elif h.startswith("#"):
+                    t = h[1:].split("?")[0].strip("/")
+                    if t and t not in ids and not (routed and re.search(rf"[\"'`/]{re.escape(t)}[\"'`/]", everything.replace(m.group(0), ""))):
+                        dead.append(f"{at}（{h} がない）")
+                elif not re.match(r"[a-z][a-z0-9+.-]*:|//|\$|\{", h, re.I):
+                    f_ = h.split("#")[0].split("?")[0]
+                    target = (Path(f_.lstrip("/")) if f_.startswith("/") else Path(n).parent / f_).as_posix()
+                    target = re.sub(r"(^|/)\./", r"\1", target)
+                    linked.add(target)
+                    if target.endswith((".html", ".pdf")) and ".." not in target and target not in names and f"public/{target}" not in names:
+                        dead.append(f"{at}（{h} がない）")
+        lonely = [n for n in html if Path(n).name not in {"index.html", "404.html"} and not re.match(r"google[0-9a-f]+\.html$", Path(n).name) and len(html) > 1 and Path(n).name not in everything.replace(texts[n], "")]
+        dead += [f"{n}（どこからも行けない）" for n in lonely]
+        put("D59", "hit" if dead else "pass", some(dead) if dead else f"HTML {len(html)}件のページ内リンクと、同じサイトへのリンクに切れは見つからない", dead)
+
+    # D63・D64 名前と言葉
+    labels = [(re.sub(r"\s+", " ", m.group(2)).strip(), f"{n}:{line(texts[n], m.start())}") for n in names if texts[n] and n not in tests and Path(n).suffix in CODE | {".html", ".vue", ".svelte"}
+              for m in re.finditer(r"<(button|a)\b[^>]*>\s*(?:<[^>]+>\s*)*([^<>{}$`]{1,30}?)\s*<", texts[n])]
+    if not labels:
+        put("D63", "unchecked", "ボタンの言葉をコードから取り出せなかった。画面で書き出す")
+        put("D64", "unchecked", "ボタンの言葉をコードから取り出せなかった。画面で書き出す")
+    else:
+        mixed = []
+        for group in SYNONYMS:
+            used = {w: next(at for t, at in labels if w in t) for w in group if any(w in t for t, _ in labels)}
+            if len(used) > 1:
+                mixed.append("と".join(f"「{w}」（{at}）" for w, at in used.items()))
+        key = lambda x: re.sub(r"[\W_]+", "", x).lower()
+        titles = {key(re.split(r"[|｜—–:：]| - ", m)[0]): m.strip() for n in html for m in re.findall(r"<title>([^<]+)</title>", texts[n]) if Path(n).name == "index.html"}
+        head1 = next((re.sub(r"[`*]", "", m.group(1)) for n in readme for m in [re.search(r"^#\s+(.+)$", texts[n], re.M)] if m), "")
+        if titles and head1 and not any(k and (k in key(head1) or key(re.split(r"[|｜—–:：]| - ", head1)[0]) in k) for k in titles):
+            mixed.append(f"アプリの名前：画面「{next(iter(titles.values()))}」と README「{head1.strip()}」")
+        put("D63", "hit" if mixed else "pass", "似た言葉が混ざっている：" + some(mixed) if mixed else f"ボタンとリンク{len(labels)}件に、決まった組の言いかえの混在は見つからない", mixed)
+        dull = [f"「{t}」（{at}）" for t, at in labels if VAGUE_LABEL.match(t)]
+        put("D64", "hit" if len(dull) >= 2 else "pass", some(dull) if len(dull) >= 2 else f"ボタンとリンク{len(labels)}件のうち、中身のわからない言葉は{len(dull)}件", dull)
 
     # D35 待つ時間の上限
     calls, slow = 0, []

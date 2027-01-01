@@ -6,6 +6,8 @@ OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT
 python3 make_demo.py "$OUT"
 for a in bad good weak; do python3 ../scripts/scan_repo.py "$OUT/$a" --today 2027-01-01 -o "$OUT/$a.json"; done
 for a in ios android desktop; do for k in bad good; do python3 ../scripts/scan_repo.py "$OUT/${a}_$k" --today 2027-01-01 -o "$OUT/${a}_$k.json" >/dev/null; done; done
+for a in cream purple plain; do python3 ../scripts/scan_repo.py "$OUT/$a" --today 2027-01-01 -o "$OUT/$a.json" >/dev/null; done
+python3 ../scripts/review.py profile.example.json "$OUT/bad.json" --only design -o "$OUT/ONLY.md"
 python3 ../scripts/mutate_check.py "$OUT/good" mutations.example.json -o "$OUT/m-good.json"
 python3 ../scripts/mutate_check.py "$OUT/weak" mutations.example.json -o "$OUT/m-weak.json"
 python3 ../scripts/review.py profile.example.json "$OUT/bad.json" --facts facts.example.json --notes notes.example.json --json "$OUT/r.json" -o "$OUT/BAD.md"
@@ -43,6 +45,13 @@ assert "構想で決めたことと、今の実物" in build and j("r.json")["la
 order = [i["code"] for i in j("r.json")["hit"]]
 assert order.index("D2") > max(order.index("D1"), order.index("D45")), "テストを作る前に、自動化を勧めている"
 assert j("r.json")["hit"][0]["stop"], "公開を止める問題が1番目に来ていない"
+# 見た目・導線・名前：2つの型で鳴り、虹色の部品では鳴らない。だれが作ったかは言わない
+c, u, n = (j(f"{k}.json")["facts"] for k in ("cream", "purple", "plain"))
+assert all(c[k]["status"] == "hit" for k in ("D55", "D59", "D63", "D64")) and "Claude 型" in c["D55"]["evidence"], {k: c[k] for k in ("D55", "D59", "D63", "D64")}
+assert u["D55"]["status"] == "hit" and "グラデーション型" in u["D55"]["evidence"] and "Claude 型" not in u["D55"]["evidence"], u["D55"]
+assert all(n[k]["status"] == "pass" for k in ("D55", "D56", "D59", "D63", "D64")), {k: n[k] for k in ("D55", "D56", "D59", "D63", "D64")}
+only = (o / "ONLY.md").read_text(encoding="utf-8")
+assert "だけを見た報告" in only and "公開を止めるものが" in only and "### 公開" not in only and "### 見た目と名前" in only
 assert j("m-good.json")["status"] == "pass" and j("m-weak.json")["status"] == "hit"
 assert not any(m["noticed"] for m in j("m-weak.json")["mutations"])
 r, w, t = j("r.json"), j("w.json"), j("t.json")

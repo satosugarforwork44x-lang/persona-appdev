@@ -45,6 +45,17 @@ PLATFORM = {
     "desktop_good": {**DESK, "README.md": "# d\n\n```\nnpm run dist\n```\n\nWindows では SmartScreen の警告が出ます。理由と開き方は次のとおり。\n", "update.js": "const { autoUpdater } = require('electron-updater')\n"},
 }
 
+# 見た目・導線・名前（架空）
+CREAM = "body{background:#faf9f5;color:#222}h1{font-family:Georgia,serif}a{color:#d97757}" + "".join(f".e{i}{{letter-spacing:.14em;text-transform:uppercase}}" for i in range(5))
+PURPLE = "body{font-family:Inter,sans-serif}.h{background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;background-clip:text}" + "".join(f".c{i}{{border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.08)}}.c{i}:hover{{transform:translateY(-4px)}}" for i in range(6))
+PLAIN = "body{background:#fff;color:#12304a}h1{font-size:28px}.wheel{background:conic-gradient(#ff3b30,#ffd60a,#34c759,#0a84ff,#bf5af2,#ff3b30)}"
+PAGE = '<html lang="ja"><title>{t}</title><style>{c}</style><h1 id="top">{t}</h1>{b}</html>\n'
+PLATFORM.update({
+    "cream": {"README.md": "# こんだて帳\n\nnpm run dev\n", "index.html": PAGE.format(t="Kitchen Flow", c=CREAM, b='<a href="#none">献立を見る</a><a href="old.html">使い方</a><button>保存</button><button>セーブ</button><button>送信</button><a href="#top">詳細</a>')},
+    "purple": {"README.md": "# x\n\nnpm run dev\n", "index.html": PAGE.format(t="x", c=PURPLE, b="")},
+    "plain": {"README.md": "# こんだて帳\n\nnpm run dev\n", "index.html": PAGE.format(t="こんだて帳", c=PLAIN, b='<a href="#top">先頭へ戻る</a><button>献立を保存する</button><button>材料を足す</button>')},
+})
+
 
 def make(root: Path, files: dict, subjects: list) -> None:
     root.mkdir(parents=True)

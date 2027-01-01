@@ -15,7 +15,8 @@
 - **S13** Apple. *2025 App Store Transparency Report*. https://www.apple.com/legal/app-store/transparency/2025/ — 9,100,620件の提出のうち 2,093,244件を差し戻し。最も多い区分は Performance。権限と個人情報の細かい決まりは App Review Guidelines を見る（*今回は全文を読み直していない*）。
 - **S14** Google. *App testing requirements for new personal developer accounts*. https://support.google.com/googleplay/android-developer/answer/14151465 — 2023年11月13日より後に作った個人アカウントは、12人以上・14日続けての公開前テストが要る。2027-01-01 に確認。変わることがある（以前は20人）。
 - **S15** Microsoft. *Code signing options*. https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options 、Electron. *Code Signing*. https://www.electronjs.org/docs/latest/tutorial/code-signing — 署名がないと警告が出る。勧められている署名サービスは、個人では米国とカナダだけが対象。2027-01-01 に確認。
+- **S16** Anthropic. *frontend-design* スキル（2026年9月の版）— AI が作る見た目の偏りとして、生成りの背景・セリフ体・素焼き色（#D97757 付近）、黒地に蛍光色、同じ角丸カードの並び、字間を広げた小さな見出し、番号、矢印などを挙げている。ボタンの言葉と用語をそろえる考え方も同じ所から。グラデーション型は、デザイナーや開発者の記事に共通して出てくる特徴（研究ではない）。流行は変わるので、半年ごとに見直す。「4つ以上、または生成り＋もう1つ」という基準は仮定。
 - Matthews, T., Judge, T. K., & Whittaker, S. (2012). *CHI 2012*. — 人物像は実際の利用者データの代わりにならない。姉妹スキルでの整理を引き継いだ。
 - Pruitt, J., & Grudin, J. (2003). *DUX 2003*. — 人物像の重みで優先順位をつける方法。
 
-人物像47種類（場面・納得する証拠・見落としがちなことを含む）、重さ、重み、基準値（600行、30%など）は、このスキルが置いた仮定。
+人物像52種類（場面・納得する証拠・見落としがちなことを含む）、重さ、重み、基準値（600行、30%など）は、このスキルが置いた仮定。

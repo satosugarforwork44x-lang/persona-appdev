@@ -18,7 +18,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
@@ -146,6 +146,7 @@ def write(r: dict, scan: dict, notes: dict, detail: str, idea: dict | None = Non
     stages, spec = load(DATA / "issues.json")["stages"], load(DATA / "profile.json")
     L = [f"# アプリ開発の審査：{scan.get('root', '')}", "",
          f"問題 {len(r['hit'])}件、合格 {len(r['pass'])}件、**未確認 {len(r['unchecked'])}件**、直さないと決めたもの {len(r['accepted'])}件、対象外 {len(r['na'])}件。" + (f"作りかけとして見たので、{len(r['later'])}件は公開前に回した。" if r["later"] else ""), "",
+         *([f"**{'・'.join(r['only'])}だけを見た報告。**" + (f"範囲の外に、公開を止めるものが{len(r['hidden_stop'])}件ある：{'、'.join(i['name'] for i in r['hidden_stop'])}" if r["hidden_stop"] else ""), ""] if r.get("only") else []),
          "## 先に直す3つ", ""]
     if any(i["stop"] for i in r["hit"]):
         L += ["**公開を止める**と付いたものは、直すまで出さない。", ""]
@@ -182,6 +183,8 @@ def write(r: dict, scan: dict, notes: dict, detail: str, idea: dict | None = Non
         L.append("- 記録なし。審査では必ず何かを代わりに決めている。notes.json に書く")
     L += ["", "## 段階ごとの結果", "", "●は問題、？は未確認（問題なしではない）、○は調べて見つからなかったもの。", ""]
     for s, t in stages.items():
+        if r.get("only") and s not in r["only"]:
+            continue
         rows = [f"- ● {i['name']}（{i['code']}、手間：{i['effort']}）" for i in r["hit"] if i["stage"] == s]
         rows += [f"- ？ {i['name']}（{i['code']}）" for i in r["unchecked"] if i["stage"] == s]
         ok = [i["code"] for i in r["pass"] if i["stage"] == s]
@@ -248,6 +251,7 @@ def main() -> None:
     ap.add_argument("--facts", type=Path)
     ap.add_argument("--mutate", type=Path)
     ap.add_argument("--notes", type=Path)
+    ap.add_argument("--only", help="見る範囲を絞る。design（画面・使い勝手・見た目と名前）か、段階の名前をカンマで")
     ap.add_argument("--idea", type=Path, help="構想のときの idea.json。決めたことが実物で守られているかを並べる")
     ap.add_argument("--json", type=Path)
     ap.add_argument("--questions", action="store_true")
@@ -265,6 +269,16 @@ def main() -> None:
     if prof.get("stage") == "idea":
         raise SystemExit("構想の段階では測る物がない。plan.py を使う")
     r = review(prof, scan, load(a.facts), load(a.mutate), notes, scan.get("date"))
+    if a.only:
+        stages = load(DATA / "issues.json")["stages"]
+        pick = ["画面", "使い勝手", "見た目と名前"] if a.only == "design" else a.only.split(",")
+        if set(pick) - set(stages):
+            raise SystemExit(f"--only に知らない段階がある。使えるもの：design、{'、'.join(stages)}")
+        r["hidden_stop"] = [i for i in r["hit"] if i["stop"] and i["stage"] not in pick]
+        for k in ("hit", "pass", "unchecked", "accepted", "later"):
+            r[k] = [i for i in r[k] if i["stage"] in pick]
+        r["only"] = pick
+        sturdy(r["hit"], r["seated"])  # 絞った範囲の中で数え直す
     detail = a.out.with_name(a.out.stem + "_detail" + a.out.suffix)
     a.out.write_text(write(r, scan, notes, detail.name, load(a.idea)), encoding="utf-8")
     detail.write_text(write_detail(r, prof, scan, notes), encoding="utf-8")
