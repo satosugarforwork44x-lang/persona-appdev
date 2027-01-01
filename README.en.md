@@ -8,8 +8,9 @@ Siblings: [persona-builder](https://github.com/satosugarforwork44x-lang/persona-
 
 ## What it does
 
-- 16 questions decide which of the 47 archetypes and which issues D1–D54 apply (`references/app_profile.md`, `references/roster.md`, `references/issues.md`).
+- 16 questions decide which of the 52 archetypes and which issues D1–D65 apply (`references/app_profile.md`, `references/roster.md`, `references/issues.md`).
 - `scripts/scan_repo.py` measures the repository without running its code; `--audit` sends package names and versions to npm / PyPI services.
+- Design, navigation and naming: 16 measurable signs of template looks, dead links, mixed wording; `--only design` limits the report to them. It never claims who made a page (`references/design_review.md`).
 - `scripts/mutate_check.py` breaks a copy of the app on purpose and checks that its tests notice. It runs your test command: use it on repositories you trust.
 - `scripts/plan.py` handles ideas without code: it lists what to decide first and gives no verdict (`references/concept.md`). For unfinished apps, `"stage": "building"` keeps only what is costly to change later.
 - `scripts/review.py` ranks the issues and lists what was not checked, what a pass does not show, and what was decided for you (`references/verification.md`, `references/report.md`).

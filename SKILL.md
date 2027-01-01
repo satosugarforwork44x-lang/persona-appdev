@@ -1,6 +1,6 @@
 ---
 name: persona-appdev
-description: アプリ開発のコードと公開後の運用を、関わる人の人物像（技術を選ぶ人、フロントとバックの担当、UI・UXの担当、テスト、公開と運用、引き継ぐ人、権利を見る人、AIに任せきりの開発者、ストアの審査をする人、困った利用者など47種類）で点検するスキル。リポジトリを測り、技術選び、画面、使い勝手、サーバー側、テスト、デプロイ、保守、権利と安全の8段階の問題を事実で見つけ、直す順番をつける。個人の小さなアプリには規模に合う基準だけを当てる。構想・作りかけ・完成で手順を変え、構想では合否を出さず先に決めることを示す。アプリの構想の整理、公開前の点検、AIに書かせたコードの確認、何から直すか、保守や引き継ぎの準備を頼まれたときに使う。画面の使いやすさは persona-validation / persona-tech、事業性は persona-biz。Review an app's repository, tests, release and upkeep with weighted developer personas and measured facts.
+description: アプリ開発のコードと公開後の運用を、関わる人の人物像（技術を選ぶ人、フロントとバックの担当、UI・UXの担当、テスト、公開と運用、引き継ぐ人、権利を見る人、AIに任せきりの開発者、ストアの審査をする人、困った利用者など52種類）で点検するスキル。リポジトリを測り、技術選び、画面、UI・導線、デザインと命名（AI・Claude っぽさ）、サーバー側、テスト、デプロイ、保守、権利と安全の9段階の問題を事実で見つけ、直す順番をつける。個人の小さなアプリには規模に合う基準だけを当てる。構想・作りかけ・完成で手順を変え、構想では合否を出さず先に決めることを示す。アプリの構想の整理、公開前の点検、AIに書かせたコードの確認、UI・導線・命名の見直し、AIっぽい見た目の指摘、何から直すか、引き継ぎの準備を頼まれたときに使う。画面の使いやすさは persona-validation / persona-tech、事業性は persona-biz。Review an app's repository, tests, release and upkeep with weighted developer personas and measured facts.
 ---
 
 # アプリ開発を、関わる人の人物像で点検する
@@ -31,6 +31,7 @@ description: アプリ開発のコードと公開後の運用を、関わる人�
 | 完成・公開ずみ | 使っている人がいる、または公開の直前 | **測って、直す順番を出す**（流れ C） | `REVIEW.md` と詳細 |
 
 - URL だけでコードがないときは、画面の点検だけができる。使いやすさは persona-validation に任せ、コードと運用は「見ていない」と書く。
+- **デザイン・導線・名前だけを見てほしい**と頼まれたら、段階を見分けたうえで 4a を中心に行い、`review.py --only design` で報告を絞る。範囲の外に公開を止めるものがあれば、1行だけ伝える。
 - 作り直しや大きな新機能は、今あるアプリを流れ C で見てから、新しい部分を流れ A で決める。
 
 ### 流れ A：構想
@@ -61,8 +62,9 @@ description: アプリ開発のコードと公開後の運用を、関わる人�
 2. **測る**：`python3 scripts/scan_repo.py <リポジトリ> -o scan.json --audit`。読むだけで、コードは実行しない。中心部分のファイルを名前から見つけられないときは `--logic` で指定する。`--audit` は部品名と版を外部へ問い合わせるので、社外秘のリポジトリでは先に断る。
 3. **見つかったものを、1件ずつコードで確かめる**。自動の検査は書き方を探すだけで、誤りも出す。誤りなら `facts.json` に `"hit": false` と理由を書く。「手で確認」の判定は、`references/issues.md` の「見る所」のとおりに確かめて根拠を書く。多いときは、座った人物像の点が高いものから5件に絞り、残りは未確認のまま出す。他人のデータや権限（D33、D34）は、持ち主の試験環境と試験用アカウントだけで確かめる。見ていないものは書かない。
 4. **わざと壊す**（テストがあるとき）：中心部分から3つほど、値・境目・条件を選び、`mutations.json` に書いて `python3 scripts/mutate_check.py <リポジトリ> mutations.json -o mutate.json`。写しだけを壊すが、テストのコマンドは実行されるので、信頼できるリポジトリだけで使う。
+4a. **画面・導線・名前を見る**（`references/design_review.md`）：写真を撮ってから見る。D55 の「見慣れた型」は、特徴の数だけを伝え、AI が作ったと決めつけない。そのアプリにしかない良い所も1つ挙げる。
 4b. **スマホ・デスクトップのアプリ**は、`os`（iPhone、Android、Windows、Mac）も聞く。Android の公開前テスト（D48）や署名（D49）のように、待つ時間や費用がかかるものは先に知らせる。ストアや署名の決まりは変わるので、伝える前に公式のページで確かめる。
-5. **順番をつける**：`python3 scripts/review.py profile.json scan.json --facts facts.json --mutate mutate.json --notes notes.json -o REVIEW.md`。判定 D1〜D54 を、座った人物像の重みと問題の重さで並べる。
+5. **順番をつける**：`python3 scripts/review.py profile.json scan.json --facts facts.json --mutate mutate.json --notes notes.json -o REVIEW.md`。判定 D1〜D65 を、座った人物像の重みと問題の重さで並べる。
 6. **結果を疑う**（`references/verification.md`）：上位3件について「何が本当なら、これは誤りか」を考えて見に行く。合格も含めて3件以上を手で確かめ直す。代わりに決めたことを全部書く。
 7. **報告する**（`references/report.md`）：`REVIEW.md`（短い報告）と `REVIEW_detail.md`（根拠の全部）ができる。会話では、公開を止めるもの、先に直す3つ、次に自分で確かめる3つ、決めてほしいこと、の順に伝える。「公開を止める」は勧めで、出すかどうかは持ち主が決める。
 7b. **直さないと決めたもの**は、理由と見直す日を `notes.json` の `accepted` に書く。期限が来るまで順番から外れ、過ぎたら戻る。決めるのは持ち主で、代わりに決めない。
@@ -89,7 +91,7 @@ description: アプリ開発のコードと公開後の運用を、関わる人�
 - `scripts/check_docs.py` — README と実物の食い違いを調べる
 - `scripts/build_skill.py` — `dist/persona-appdev.skill` を作る（`--check` は確認だけ）
 - `data/concept.json` — 構想のときの問い
-- `data/issues.json`・`data/roster.json`・`data/profile.json`・`data/eol.json` — 判定、47種類の人物像、質問、実行環境のサポート期限（半年ごとに見直す）
-- `references/` — `concept.md`、`app_profile.md`、`issues.md`、`roster.md`、`verification.md`、`report.md`、`pitfalls.md`、`bibliography.md`
+- `data/issues.json`・`data/roster.json`・`data/profile.json`・`data/eol.json` — 判定、52種類の人物像、質問、実行環境のサポート期限（半年ごとに見直す）
+- `references/` — `concept.md`、`app_profile.md`、`issues.md`、`roster.md`、`design_review.md`、`verification.md`、`report.md`、`pitfalls.md`、`bibliography.md`
 - `examples/solo_developers.personas.json` — このスキルを使う人（Web・iPhone・Android・デスクトップの個人開発者、AI で初めて作った人）の設計用の人物像。persona-builder の形式
 - `examples/selftest.sh` — 架空のアプリで全体を確かめる

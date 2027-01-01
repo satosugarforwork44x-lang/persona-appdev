@@ -11,9 +11,9 @@
 | やること | 中身 |
 |---|---|
 | 性格を聞く | 16問の質問で、対象の判定と座る人を決める |
-| 測る | 技術選び、画面の土台、サーバー側、テスト、公開、保守、権利と安全の8段階。。読むだけで、コードは実行しない |
+| 測る | 技術選び、画面の土台、導線、見た目と名前、サーバー側、テスト、公開、保守、権利と安全の9段階。読むだけで、コードは実行しない |
 | わざと壊す | 写しの計算を間違えさせ、テストが気づくかを調べる |
-| 順番をつける | 47種類の人物像の重みで、判定 D1〜D54 を並べる |
+| 順番をつける | 52種類の人物像の重みで、判定 D1〜D65 を並べる |
 | 正直に報告する | 短い報告と詳しい報告に分け、未確認、合格が示していないこと、代わりに決めたことを出す |
 
 ## 段階ごとの使い方
@@ -32,6 +32,7 @@ Claude のスキルとして使うのが基本です（入口は `SKILL.md`）�
 python3 scripts/plan.py --template -o idea.json                     # 構想：用紙を書き、次の行で点検
 python3 scripts/plan.py profile.json idea.json -o PLAN.md
 python3 scripts/review.py --questions                              # 質問を見て profile.json を書く
+python3 scripts/review.py profile.json scan.json --only design -o DESIGN.md   # 画面・導線・見た目・名前だけ
 python3 scripts/scan_repo.py ../my-app -o scan.json --audit         # 測る（--audit は部品名を外部へ問い合わせる）
 python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json   # テストがあるとき
 python3 scripts/review.py profile.json scan.json --mutate mutate.json -o REVIEW.md
@@ -50,6 +51,7 @@ bash examples/selftest.sh                                          # このス�
 | `references/issues.md` | 判定、直し方、困る人 |
 | `references/roster.md` | 人物像 |
 | `references/verification.md` | 点検そのものの確かめ方 |
+| `references/design_review.md` | 画面・導線・名前の見方、見慣れた型（AI・Claude っぽさ）の数え方と伝え方 |
 | `references/report.md` | 報告の型 |
 | `references/pitfalls.md` | つまずきやすい点 |
 | `references/bibliography.md` | 文献と仮定 |
