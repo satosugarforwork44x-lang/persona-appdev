@@ -30,6 +30,21 @@ GOOD = {
     "_headers": "/*\n  Content-Security-Policy: default-src 'self'\n", "index.html": '<html lang="ja"><p>demo</p><img src="a.png" alt="見本"></html>\n',
 }
 
+# スマホとデスクトップ（架空）。*_bad は欠点入り、*_good は直した版
+PL = "<plist><dict><key>NSCameraUsageDescription</key><string>{}</string></dict></plist>\n"
+IOS = {"README.md": "# memo\n\nXcode で開いて動かす。\n", "App/Camera.swift": "import AVFoundation\nlet s = AVCaptureSession()\nlet l = CLLocationManager()\n"}
+DROID = {"README.md": "# memo\n\n```\n./gradlew build\n```\n"}
+MAN = '<manifest><uses-permission android:name="android.permission.CAMERA"/>{}</manifest>\n'
+DESK = {"main.js": "const { app } = require('electron')\n", "package.json": json.dumps({"name": "d", "version": "1.0.0", "scripts": {"dist": "electron-builder"}, "devDependencies": {"electron-builder": "26.0.0"}})}
+PLATFORM = {
+    "ios_bad": {**IOS, "App/Info.plist": PL.format("TODO")},
+    "ios_good": {**IOS, "App/Info.plist": PL.format("領収書を撮って文字を読み取るために使います").replace("</dict>", "<key>NSLocationWhenInUseUsageDescription</key><string>撮った場所をメモに残すために使います</string></dict>")},
+    "android_bad": {**DROID, "app/src/main/AndroidManifest.xml": MAN.format('<uses-permission android:name="android.permission.READ_CONTACTS"/>'), "app/src/main/A.kt": "val c = ProcessCameraProvider\n", "release.jks": "x"},
+    "android_good": {**DROID, "app/src/main/AndroidManifest.xml": MAN.format(""), "app/src/main/A.kt": "val c = ProcessCameraProvider\n"},
+    "desktop_bad": {**DESK, "README.md": "# d\n\n```\nnpm run dist\n```\n"},
+    "desktop_good": {**DESK, "README.md": "# d\n\n```\nnpm run dist\n```\n\nWindows では SmartScreen の警告が出ます。理由と開き方は次のとおり。\n", "update.js": "const { autoUpdater } = require('electron-updater')\n"},
+}
+
 
 def make(root: Path, files: dict, subjects: list) -> None:
     root.mkdir(parents=True)
@@ -47,4 +62,6 @@ if __name__ == "__main__":
     out = Path(sys.argv[1])
     make(out / "bad", BAD, ["Add files via upload"] * 6)
     make(out / "good", GOOD, ["送料を3区分にする：実例の9割が80cm以下のため"])
+    for name, files in PLATFORM.items():
+        make(out / name, files, ["最初の版を作る：自分用のメモを写真から残すため"])
     make(out / "weak", {**GOOD, "tests/test_calc.py": WEAK}, ["テストを足す：料金が出ることを確かめる"])

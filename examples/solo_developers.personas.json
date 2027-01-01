@@ -1,0 +1,647 @@
+{
+ "meta": {
+  "product": "persona-appdev",
+  "purpose": "1人で作るデスクトップ・スマホ・Webアプリについて、次に直す1件と、公開前に止まるべき点を決める",
+  "decision_use": [
+   "報告の最初の画面に何を出すか",
+   "スマホとデスクトップに固有の判定を足すか",
+   "最初の質問に対象のOSを足すか"
+  ],
+  "consumers": [
+   "persona-appdev を直す人",
+   "報告の文を書く人"
+  ],
+  "updated": "2027-01-01",
+  "review_after_days": 180,
+  "seed": "solo-dev",
+  "title_lang": "ja",
+  "count": 100,
+  "layers": [
+   "ui"
+  ],
+  "profile": {
+   "type": "internal_tool",
+   "minors": false,
+   "managed": 0.1,
+   "sensitive": false,
+   "interacts": false,
+   "stakes": "medium",
+   "devices": {
+    "laptop": 0.6,
+    "desktop": 0.15,
+    "phone": 0.25
+   }
+  }
+ },
+ "sources": {
+  "P01": {
+   "type": "paper",
+   "text": "Joorabchi, Mesbah & Kruchten (ESEM 2013): interviews with mobile developers on real challenges, several platforms at once among them",
+   "n": 12,
+   "date": "2013"
+  },
+  "P02": {
+   "type": "paper",
+   "text": "No Country for Indie Developers (ACM, doi:10.1145/3736578): Reddit discussions and a survey on Google Play closed testing (then 20 testers); abstract only",
+   "n": 14,
+   "date": "2025"
+  },
+  "Q01": {
+   "type": "survey",
+   "text": "Stack Overflow Developer Survey 2026, as reported by the press: nearly half trust AI output when they can verify it, 6.6% for important decisions. All developers, not solo ones; n not recorded",
+   "n": "not recorded",
+   "date": "2026-10"
+  },
+  "T01": {
+   "type": "statistic",
+   "text": "Apple App Store Transparency Report 2025: 2,093,244 of 9,100,620 submissions rejected; Performance is the largest section (1,354,418)",
+   "n": 9100620,
+   "date": "2026"
+  },
+  "R01": {
+   "type": "statistic",
+   "text": "Google Play Console Help: personal accounts created after 2023-11-13 need a closed test with at least 12 testers opted in for 14 days in a row (rule, no sample)",
+   "n": "rule",
+   "date": "2027-01"
+  },
+  "R02": {
+   "type": "statistic",
+   "text": "Microsoft Learn, code signing options: self-signed apps trigger a strong SmartScreen block; the recommended signing service is open to individuals only in the USA and Canada (rule, no sample)",
+   "n": "rule",
+   "date": "2027-01"
+  },
+  "R03": {
+   "type": "statistic",
+   "text": "Electron documentation, code signing: without signing, users must go through several manual steps; macOS needs the paid Apple program, signing and notarisation (rule, no sample)",
+   "n": "rule",
+   "date": "2027-01"
+  },
+  "A01": {
+   "type": "assumption",
+   "text": "Shares, patience, working hours and scenes are guesses until three to five solo developers per platform have been interviewed"
+  }
+ },
+ "personas": [
+  {
+   "id": "S01",
+   "kind": "primary",
+   "role": "web_solo",
+   "title": {
+    "ja": "Webアプリを1人で直し続ける人",
+    "en": "Solo web developer keeping an app alive",
+    "de": "Einzelentwickler, der eine Web-App pflegt"
+   },
+   "summary": "公開済みのWebアプリを週末の2時間で直し、次に何をするかを1つだけ決めたい。",
+   "sources": [
+    "A01",
+    "Q01"
+   ],
+   "share": 0.35,
+   "weight": 3,
+   "expertise": "intermediate",
+   "stage": [
+    4,
+    5,
+    6
+   ],
+   "motive": "achievement",
+   "goals": [
+    {
+     "text": "週末の2時間で直す1件を、困る人と手間を見て決める",
+     "sources": [
+      "A01"
+     ],
+     "check": [
+      "[top3]",
+      "[effort]"
+     ]
+    },
+    {
+     "text": "まだ調べていないことを知り、安心しすぎずに公開する",
+     "sources": [
+      "Q01"
+     ],
+     "check": [
+      "[unknown]"
+     ]
+    }
+   ],
+   "scenarios": [
+    {
+     "situation": "計算を1つ直した後、ほかの画面が気になっている",
+     "action": "報告を開き、最初の1画面だけ読む",
+     "outcome": "直す1件が決まらなければ、新しい機能作りに逃げる",
+     "sources": [
+      "A01"
+     ]
+    }
+   ],
+   "pains": [
+    "指摘が20件並ぶと、どれからか決められない"
+   ],
+   "decision_criteria": [
+    "今日の2時間で終わるか"
+   ],
+   "context": {
+    "device": {
+     "laptop": 0.6,
+     "phone": 0.4
+    },
+    "lang": {
+     "ja": 1.0
+    },
+    "patience_s": [
+     60,
+     300
+    ]
+   },
+   "requirements": [
+    "R-01 直す順番と手間を最初の画面に出す",
+    "R-02 未確認を問題なしと分ける"
+   ],
+   "tech": {
+    "roster": "P080",
+    "tasks": [
+     "read_report"
+    ],
+    "has_data": 1.0,
+    "max_steps": 3
+   }
+  },
+  {
+   "id": "S02",
+   "kind": "secondary",
+   "role": "ios_solo",
+   "title": {
+    "ja": "iPhoneアプリを1人で出す人",
+    "en": "Solo developer shipping an iPhone app",
+    "de": "Einzelentwickler einer iPhone-App"
+   },
+   "summary": "審査で差し戻されずに、更新をApp Storeへ出したい。",
+   "sources": [
+    "T01",
+    "P01",
+    "A01"
+   ],
+   "share": 0.2,
+   "weight": 2,
+   "expertise": "intermediate",
+   "stage": [
+    4,
+    5,
+    6
+   ],
+   "motive": "achievement",
+   "goals": [
+    {
+     "text": "提出する前に、審査で差し戻されやすい所を3つ以上つぶす",
+     "sources": [
+      "T01"
+     ],
+     "check": [
+      "[ios]",
+      "[top3]",
+      "[stop-first]"
+     ]
+    },
+    {
+     "text": "権限を求める理由と個人情報の申告が、実際の動きと合っているか確かめる",
+     "sources": [
+      "T01",
+      "A01"
+     ],
+     "check": [
+      "[permission]",
+      "[privacy]"
+     ]
+    }
+   ],
+   "scenarios": [
+    {
+     "situation": "更新を提出する前の夜、前回の差し戻しを思い出す",
+     "action": "審査に関わる項目だけを報告で探す",
+     "outcome": "見つからなければ点検をやめて、そのまま提出する",
+     "sources": [
+      "T01",
+      "A01"
+     ]
+    }
+   ],
+   "pains": [
+    "Web向けの指摘ばかりで、審査の話が出てこない"
+   ],
+   "decision_criteria": [
+    "この版を今夜提出してよいか"
+   ],
+   "context": {
+    "device": {
+     "laptop": 0.8,
+     "phone": 0.2
+    },
+    "lang": {
+     "ja": 1.0
+    },
+    "patience_s": [
+     60,
+     240
+    ]
+   },
+   "requirements": [
+    "R-03 ストアの審査に関わる項目を分けて出す",
+    "R-04 権限と申告の食い違いを示す"
+   ],
+   "tech": {
+    "roster": "P060",
+    "tasks": [
+     "read_report"
+    ],
+    "has_data": 1.0,
+    "max_steps": 3
+   }
+  },
+  {
+   "id": "S03",
+   "kind": "secondary",
+   "role": "android_solo",
+   "title": {
+    "ja": "Androidアプリを初めて公開する人",
+    "en": "First-time solo Android publisher",
+    "de": "Einzelentwickler vor der ersten Android-Veröffentlichung"
+   },
+   "summary": "個人のアカウントで初めて公開するため、試す人集めから段取りしたい。",
+   "sources": [
+    "R01",
+    "P02",
+    "A01"
+   ],
+   "share": 0.15,
+   "weight": 2,
+   "expertise": "novice",
+   "stage": [
+    2,
+    3,
+    4
+   ],
+   "motive": "achievement",
+   "goals": [
+    {
+     "text": "公開日から逆算して、12人・14日の試用をいつ始めるか決める",
+     "sources": [
+      "R01",
+      "P02"
+     ],
+     "check": [
+      "[android]",
+      "[testers]",
+      "[early]"
+     ]
+    },
+    {
+     "text": "署名の鍵をなくして更新できなくなる事故を、公開前に防ぐ",
+     "sources": [
+      "A01"
+     ],
+     "check": [
+      "[keys]",
+      "[stop-first]"
+     ]
+    }
+   ],
+   "scenarios": [
+    {
+     "situation": "アプリが完成し、明日公開するつもりでいる",
+     "action": "公開の手順を調べ始める",
+     "outcome": "14日の試用が要ると知り、予定を2週間以上延ばす",
+     "sources": [
+      "R01",
+      "A01"
+     ]
+    }
+   ],
+   "pains": [
+    "公開の直前になって、待つ期間があると知る"
+   ],
+   "decision_criteria": [
+    "公開日を人に言ってよいか"
+   ],
+   "context": {
+    "device": {
+     "laptop": 0.7,
+     "phone": 0.3
+    },
+    "lang": {
+     "ja": 1.0
+    },
+    "patience_s": [
+     45,
+     180
+    ]
+   },
+   "requirements": [
+    "R-05 待ち時間のある準備を先に知らせる",
+    "R-06 鍵の控えを確かめる"
+   ],
+   "tech": {
+    "roster": "P060",
+    "tasks": [
+     "read_report"
+    ],
+    "has_data": 1.0,
+    "max_steps": 3
+   }
+  },
+  {
+   "id": "S04",
+   "kind": "secondary",
+   "role": "desktop_solo",
+   "title": {
+    "ja": "WindowsとMacのアプリを1人で配る人",
+    "en": "Solo developer distributing a desktop app",
+    "de": "Einzelentwickler einer Desktop-App"
+   },
+   "summary": "自分のサイトから配ったアプリを、警告で止まらずに入れてもらい、更新も届けたい。",
+   "sources": [
+    "R02",
+    "R03",
+    "A01"
+   ],
+   "share": 0.2,
+   "weight": 2,
+   "expertise": "intermediate",
+   "stage": [
+    4,
+    5,
+    6
+   ],
+   "motive": "achievement",
+   "goals": [
+    {
+     "text": "初めて入れる人に出る警告を知り、署名するか説明を添えるか決める",
+     "sources": [
+      "R02",
+      "R03"
+     ],
+     "check": [
+      "[signing]",
+      "[desktop]",
+      "[early]"
+     ]
+    },
+    {
+     "text": "直した版を、すでに使っている人へ届ける方法を持つ",
+     "sources": [
+      "A01"
+     ],
+     "check": [
+      "[update]"
+     ]
+    }
+   ],
+   "scenarios": [
+    {
+     "situation": "知り合いに配ったら「危険と出て開けない」と返事が来る",
+     "action": "警告の理由と、消し方の費用を調べる",
+     "outcome": "費用が見合わなければ、入れ方の説明を書いて配る",
+     "sources": [
+      "R02",
+      "R03",
+      "A01"
+     ]
+    }
+   ],
+   "pains": [
+    "自分のPCでは警告が出ず、気づくのが遅れる"
+   ],
+   "decision_criteria": [
+    "知らない人が、説明なしで開けるか"
+   ],
+   "context": {
+    "device": {
+     "desktop": 0.7,
+     "laptop": 0.3
+    },
+    "lang": {
+     "ja": 1.0
+    },
+    "patience_s": [
+     60,
+     300
+    ]
+   },
+   "requirements": [
+    "R-07 署名と警告を、費用と代わりの手も含めて示す",
+    "R-08 更新の届け方を確かめる"
+   ],
+   "tech": {
+    "roster": "P080",
+    "tasks": [
+     "read_report"
+    ],
+    "has_data": 1.0,
+    "max_steps": 3
+   }
+  },
+  {
+   "id": "S05",
+   "kind": "secondary",
+   "role": "ai_first",
+   "title": {
+    "ja": "AIに書かせて、初めてアプリを作った人",
+    "en": "First app, mostly written by AI",
+    "de": "Erste App, überwiegend von KI geschrieben"
+   },
+   "summary": "動くものはできたが、人に渡してよいかを自分では判断できない。",
+   "sources": [
+    "Q01",
+    "A01"
+   ],
+   "share": 0.1,
+   "weight": 2,
+   "expertise": "novice",
+   "stage": [
+    1,
+    2,
+    6
+   ],
+   "motive": "achievement",
+   "goals": [
+    {
+     "text": "人に渡す前に止まるべき危険があるか、専門語なしで知る",
+     "sources": [
+      "Q01",
+      "A01"
+     ],
+     "check": [
+      "[top3]",
+      "[consequence]",
+      "[stop-first]"
+     ]
+    },
+    {
+     "text": "自分で確かめる方法を、1つずつ手順で知る",
+     "sources": [
+      "Q01"
+     ],
+     "check": [
+      "[howto]"
+     ]
+    }
+   ],
+   "scenarios": [
+    {
+     "situation": "AIが「完成しました」と言い、画面も動いている",
+     "action": "公開してよいかを点検に尋ねる",
+     "outcome": "言葉が難しければ、AIに「全部直して」と頼んで中身を見ない",
+     "sources": [
+      "A01"
+     ]
+    }
+   ],
+   "pains": [
+    "直し方の言葉がわからず、正しいか決められない"
+   ],
+   "decision_criteria": [
+    "家族に渡しても困らせないか"
+   ],
+   "context": {
+    "device": {
+     "laptop": 0.5,
+     "phone": 0.5
+    },
+    "lang": {
+     "ja": 1.0
+    },
+    "patience_s": [
+     30,
+     150
+    ]
+   },
+   "requirements": [
+    "R-09 放っておくと何が起きるかを書く",
+    "R-10 未確認の項目に確かめ方を付ける"
+   ],
+   "tech": {
+    "roster": "P091",
+    "tasks": [
+     "read_report"
+    ],
+    "has_data": 1.0,
+    "max_steps": 3
+   }
+  },
+  {
+   "id": "N01",
+   "kind": "negative",
+   "role": "company_team",
+   "title": {
+    "ja": "対象外：複数人の承認で公開する会社の開発チーム",
+    "en": "Not for: a company team with formal release approval",
+    "de": "Nicht für: Firmenteam mit formaler Freigabe"
+   },
+   "not_for_reason": "権限の分離や監査の記録が要り、1人の2時間に合わせた順番では足りないため。",
+   "on_arrival": [
+    "専門の道具と専門家"
+   ]
+  },
+  {
+   "id": "N02",
+   "kind": "negative",
+   "role": "revenue_only",
+   "title": {
+    "ja": "対象外：売上や集客の相談だけをしたい人",
+    "en": "Not for: someone who only wants revenue or marketing advice",
+    "de": "Nicht für: reine Umsatz- oder Marketingfragen"
+   },
+   "not_for_reason": "コードと運用の点検では答えられない。事業の点検は persona-biz が受け持つため。",
+   "on_arrival": [
+    "persona-biz"
+   ]
+  },
+  {
+   "id": "E01",
+   "kind": "edge",
+   "role": "edge",
+   "title": {
+    "ja": "作業の合間にスマホで報告だけを読む人",
+    "en": "Reads only the report, on a phone",
+    "de": "Liest nur den Bericht am Handy"
+   },
+   "sources": [
+    "A01"
+   ],
+   "edge": {
+    "weight": 2,
+    "expertise": "intermediate",
+    "stage": [
+     5
+    ],
+    "motive": "achievement",
+    "has_data": true,
+    "context": {
+     "lang": "ja",
+     "device": "phone",
+     "width": 390,
+     "input": "touch",
+     "patience_s": 60
+    },
+    "tasks": [
+     "read_report"
+    ],
+    "expect": {
+     "must": [
+      "[top3]",
+      "[short]"
+     ],
+     "must_not": [
+      "[wide]"
+     ],
+     "max_steps": 3
+    }
+   }
+  },
+  {
+   "id": "E02",
+   "kind": "edge",
+   "role": "edge",
+   "title": {
+    "ja": "1つのアプリをiPhone・Android・Webへ同時に出す人",
+    "en": "One codebase for iPhone, Android and web",
+    "de": "Eine Codebasis für iPhone, Android und Web"
+   },
+   "sources": [
+    "P01",
+    "A01"
+   ],
+   "edge": {
+    "weight": 2,
+    "expertise": "intermediate",
+    "stage": [
+     4,
+     5,
+     6
+    ],
+    "motive": "achievement",
+    "has_data": true,
+    "context": {
+     "lang": "ja",
+     "device": "laptop",
+     "width": 1366,
+     "input": "mouse",
+     "patience_s": 180
+    },
+    "tasks": [
+     "read_report",
+     "cross"
+    ],
+    "expect": {
+     "must": [
+      "[ios]",
+      "[android]",
+      "[top3]"
+     ],
+     "max_steps": 3
+    }
+   }
+  }
+ ]
+}

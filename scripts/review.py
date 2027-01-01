@@ -18,7 +18,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
@@ -111,7 +111,7 @@ def review(prof: dict, scan: dict, facts: dict, mutate: dict, notes: dict | None
             out["na"].append({"code": c, "name": i["name"], "why": r["evidence"]})
             continue
         hurt = [p for p in seated if c in p["codes"]]
-        row = {"code": c, **{k: i[k] for k in ("stage", "name", "severity", "effort", "fix", "lead", "trouble")}, "evidence": r["evidence"], "basis": basis,
+        row = {"code": c, **{k: i[k] for k in ("stage", "name", "severity", "effort", "fix", "lead", "trouble")}, "stop": bool(i.get("stop")), "early": bool(i.get("early")), "hand": i["how"] == "hand", "evidence": r["evidence"], "basis": basis,
                "look": i.get("look") or {"mutate": "テストがあれば mutate_check.py で壊してみる"}.get(i["how"], ""),
                "not_shown": r.get("not_shown") or i["not_shown"], "people": [p["id"] for p in hurt], "score": i["severity"] * sum(p["weight"] for p in hurt)}
         if r["status"] == "hit" and c in keep:
@@ -119,7 +119,11 @@ def review(prof: dict, scan: dict, facts: dict, mutate: dict, notes: dict | None
         else:
             out[r["status"]].append(row)
     for k in ("hit", "unchecked"):
-        out[k].sort(key=lambda x: (-x["score"], -x["severity"], int(x["code"][1:])))
+        out[k].sort(key=lambda x: (not x["stop"], not x["early"], -x["score"], -x["severity"], int(x["code"][1:])))
+    for i in [x for x in out["hit"] if issues[x["code"]].get("after")]:  # テストがないうちは、テストの自動化より先にテストを作る
+        first = [n for n, x in enumerate(out["hit"]) if x["code"] in issues[i["code"]]["after"]]
+        if first and max(first) > out["hit"].index(i):
+            out["hit"].insert(max(first), out["hit"].pop(out["hit"].index(i)))
     sturdy(out["hit"], seated)
     out["seated"], out["need"] = seated, need
     out["left"] = [p["id"] for p in people if p not in seated]
@@ -133,14 +137,21 @@ def write(r: dict, scan: dict, notes: dict, detail: str) -> str:
     L = [f"# アプリ開発の審査：{scan.get('root', '')}", "",
          f"問題 {len(r['hit'])}件、合格 {len(r['pass'])}件、**未確認 {len(r['unchecked'])}件**、直さないと決めたもの {len(r['accepted'])}件、対象外 {len(r['na'])}件。", "",
          "## 先に直す3つ", ""]
+    if any(i["stop"] for i in r["hit"]):
+        L += ["**公開を止める**と付いたものは、直すまで出さない。", ""]
     for n, i in enumerate(r["hit"][:3], 1):
         guard = any(p["id"] == i["lead"] and p["stance"] == "guard" for p in r["seated"])
         who = title.get(i["lead"]) or (title[i["people"][0]] if i["people"] else "—")
-        L += [f"{n}. **{i['name']}**（{i['code']}・{i['stage']}、手間：{i['effort']}）", f"    - 事実（{i['basis']}）：{i['evidence']}",
+        L += [f"{n}. {'**公開を止める**：' if i['stop'] else ''}**{i['name']}**（{i['code']}・{i['stage']}、手間：{i['effort']}）", f"    - 事実（{i['basis']}）：{i['evidence']}",
               f"    - 放っておくと：{i['trouble']}", f"    - {'狙ってくる人' if guard else '最初に困る人'}：{who}", f"    - 直し方：{i['fix']}",
               f"    - 順番の確かさ：4通りの数え方のうち{i['ways']}通りで上位5件"]
     if not r["hit"]:
         L.append("調べた範囲では見つからなかった。「問題がない」ではない。未確認の一覧を見る。")
+    if r["unchecked"]:
+        L += ["", "## 次に自分で確かめる3つ", ""]
+        # 人が自分でできることだけを出す（点検する側の操作は詳細に置く）
+        for i in [x for x in r["unchecked"] if x["hand"]][:3]:
+            L += [f"- **{i['name']}**（{i['code']}）", f"    - 確かめ方：{i['look']}", f"    - 放っておくと：{i['trouble']}"]
     L += ["", "## 決めてほしいこと", ""]
     decs = notes.get("decisions", [])
     L += [f"- {'（同意済み）' if d.get('confirmed') is True else '**（未確認）**'}{esc(d.get('what'))}。違っていたら：{esc(d.get('if_wrong'))}" for d in decs]
@@ -150,8 +161,11 @@ def write(r: dict, scan: dict, notes: dict, detail: str) -> str:
         L.append("- 記録なし。審査では必ず何かを代わりに決めている。notes.json に書く")
     L += ["", "## 段階ごとの結果", "", "●は問題、？は未確認（問題なしではない）、○は調べて見つからなかったもの。", ""]
     for s, t in stages.items():
-        rows = [(m, i) for k, m in (("hit", "●"), ("unchecked", "？"), ("pass", "○")) for i in r[k] if i["stage"] == s]
-        L += [f"### {s}（{t}）", ""] + ([f"- {m} {'見つからない：' if m == '○' else ''}{i['name']}（{i['code']}{'、手間：' + i['effort'] if m == '●' else ''}）" for m, i in rows] or ["- このアプリには当てはまらない"]) + [""]
+        rows = [f"- ● {i['name']}（{i['code']}、手間：{i['effort']}）" for i in r["hit"] if i["stage"] == s]
+        rows += [f"- ？ {i['name']}（{i['code']}）" for i in r["unchecked"] if i["stage"] == s]
+        ok = [i["code"] for i in r["pass"] if i["stage"] == s]
+        rows += [f"- ○ 見つからなかった問題：{len(ok)}件（{'、'.join(ok)}）"] if ok else []
+        L += [f"### {s}（{t}）", ""] + (rows or ["- このアプリには当てはまらない"]) + [""]
     if r["accepted"]:
         L += ["## 直さないと決めたもの", ""] + [f"- **{i['name']}**（{i['code']}）：{i['why']}。見直す日：{i['until']}" for i in r["accepted"]] + [""]
     return "\n".join(L + foot(scan) + [f"- すべての根拠・直し方・人物像は `{detail}` にある"]) + "\n"
@@ -161,7 +175,7 @@ def foot(scan: dict) -> list[str]:
     return ["## 作り方と限界", "",
             f"- persona-appdev {VERSION}、測った日 {scan.get('date', '不明')}、対象の版 {scan.get('commit') or '不明'}、脆弱性の問い合わせ {'あり' if scan.get('audit') else 'なし'}",
             "- 「自動」は決まった書き方を探しただけ、「手で確認」は人か AI が見た、「壊して確認」は実際に動かした",
-            "- 順番は仮定の重みで決めた目安。人物像は実際の利用者や専門家の代わりではない"]
+            "- 「公開を止める」、待ち時間や費用がかかるもの、残りの順。残りは仮定の重みで並べた目安。人物像は実際の利用者や専門家の代わりではない"]
 
 
 def write_detail(r: dict, prof: dict, scan: dict, notes: dict) -> str:

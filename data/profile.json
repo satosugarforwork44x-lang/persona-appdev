@@ -3,6 +3,7 @@
  "exposure": {"q": "誰が使えますか", "values": ["private", "internal", "public"], "ja": ["自分だけ", "社内・仲間", "誰でも"]},
  "lifetime": {"q": "使い続けますか", "values": ["throwaway", "maintained"], "ja": ["試作・使い捨て", "直しながら使い続ける"]},
  "platform": {"q": "どこで動きますか", "values": ["web", "desktop", "mobile", "server", "cli"], "ja": ["ブラウザ", "PCアプリ", "スマホアプリ", "サーバー", "コマンド"]},
+ "os": {"q": "どの OS に出しますか（スマホ・PC アプリのとき）", "values": ["ios", "android", "windows", "macos", "linux"], "ja": ["iPhone・iPad", "Android", "Windows", "Mac", "Linux"]},
  "stores_data": {"q": "利用者のデータを保存しますか", "values": ["none", "device", "server"], "ja": ["しない", "利用者の端末の中", "サーバー"]},
  "personal_data": {"q": "個人情報を扱いますか", "values": [true, false], "ja": ["はい", "いいえ"]},
  "decision": {"q": "結果がお金・安全・仕事の判断に使われますか", "values": [true, false], "ja": ["はい", "いいえ"]},

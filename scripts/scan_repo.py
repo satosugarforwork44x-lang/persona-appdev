@@ -174,7 +174,7 @@ def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None 
     put("D2", "pass" if runs else "hit", f"自動実行の設定：{some(runs)}" if runs else "リポジトリの中に自動実行の設定がない（公開先の画面で設定したビルドは見えない）")
 
     # D6 版の固定
-    lock = [n for n in names if Path(n).name in {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock", "poetry.lock", "uv.lock", "Pipfile.lock", "Cargo.lock", "go.sum", "Gemfile.lock"}]
+    lock = [n for n in names if Path(n).name in {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock", "poetry.lock", "uv.lock", "Pipfile.lock", "Cargo.lock", "go.sum", "Gemfile.lock", "Podfile.lock", "Package.resolved", "pubspec.lock", "gradle.lockfile"}]
     loose = []
     for n, p in pkgs.items():
         if (p.get("dependencies") or p.get("devDependencies")) and not any(Path(x).parent == Path(n).parent or Path(x).parent == Path(".") for x in lock):
@@ -194,6 +194,7 @@ def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None 
     sec = grep([n for n in names if texts[n] and not n.endswith((".lock", "package-lock.json"))], SECRETS)
     env = [n for n in names if re.search(r"(^|/)\.env(\.(?!example|sample|template)\w+)?$", n)]
     sec += [f"{n}（.env がそのまま入っている）" for n in env]
+    sec += [f"{n}（署名の鍵のファイル）" for n in names if re.search(r"\.(jks|keystore|p12|pfx|p8|mobileprovision)$", n, re.I) and not n.endswith("debug.keystore")]
     put("D7", "hit" if sec else "pass", f"候補{len(sec)}件（値は書かない）：{some(sec)}" if sec else f"{len(names)}ファイルに、決まった形の鍵は見つからない", sec)
 
     # D8 手順書
@@ -213,7 +214,7 @@ def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None 
             if path not in names and not any(x.endswith("/" + path) for x in names):
                 bad.append(f"`{m.group(0)}`（ファイルがない）")
         bad = list(dict.fromkeys(bad))
-        has_run = bool(re.search(r"npm |yarn |pnpm |python3? |pip |cargo |go run|docker |make |npx ", rt))
+        has_run = bool(re.search(r"npm |yarn |pnpm |python3? |pip |cargo |go run|docker |make |npx |xcodebuild|Xcode|gradlew|flutter |swift |dotnet ", rt))
         if bad:
             put("D8", "hit", f"README にあるのに存在しない：{some(bad)}", bad)
         elif code and not has_run:
@@ -262,7 +263,7 @@ def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None 
 
     # D15 外部通信（読み込み・送信に使う書き方だけ。リンク先は数えない）
     ui = [n for n in names if Path(n).suffix in CODE | {".html", ".css"} and texts[n] and n not in tests]
-    use = re.compile(r"""(?:fetch\s*\(|axios[.\w]*\(|new WebSocket\s*\(|sendBeacon\s*\(|importScripts\s*\(|@import\s+(?:url\()?|url\(|<script[^>]+src=|<link[^>]+href=|<img[^>]+src=|<iframe[^>]+src=|requests\.\w+\(|urlopen\()\s*["'`]?((?:https?|wss?)://([\w.-]+))""", re.I)
+    use = re.compile(r"""(?:fetch\s*\(|axios[.\w]*\(|new WebSocket\s*\(|sendBeacon\s*\(|importScripts\s*\(|@import\s+(?:url\()?|url\(|<script[^>]+src=|<link[^>]+href=|<img[^>]+src=|<iframe[^>]+src=|requests\.\w+\(|urlopen\(|URL\(string:|baseUrl\(|Uri\.parse\()\s*["'`]?((?:https?|wss?)://([\w.-]+))""", re.I)
     hosts: dict[str, str] = {}
     for n in ui:
         for m in use.finditer(texts[n]):
@@ -309,13 +310,55 @@ def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None 
         put("D25", "na" if not reqs else "unchecked", "公開版に入る部品が package.json にない" if not reqs else "Python の部品は、名前と読み込み名が違うことがあるので手で見る")
 
     # D26 自動検査
-    lint = [n for n in names if re.search(r"(^|/)(\.?eslint[^/]*|biome\.jsonc?|tsconfig[^/]*\.json|ruff\.toml|\.?mypy\.ini|\.flake8|\.pylintrc|\.?oxlint[^/]*|golangci[^/]*)$", n) and not n.endswith((".js.map",))]
+    lint = [n for n in names if re.search(r"(^|/)(\.?eslint[^/]*|biome\.jsonc?|tsconfig[^/]*\.json|ruff\.toml|\.?mypy\.ini|\.flake8|\.pylintrc|\.?oxlint[^/]*|golangci[^/]*|swiftlint\.ya?ml|detekt[^/]*\.ya?ml|analysis_options\.yaml|\.editorconfig)$", n) and not n.endswith((".js.map",))]
     lint += [n for n in names if n.endswith("pyproject.toml") and re.search(r"\[tool\.(ruff|mypy|pylint|pyright)", texts[n])]
-    put("D26", "pass" if lint else "hit", f"設定あり：{some(lint)}" if lint else "ESLint・Biome・TypeScript・Ruff などの設定がない")
+    put("D26", "pass" if lint else "hit", f"設定あり：{some(lint)}" if lint else "書き方や型を調べる道具の設定がない")
 
     # D45 通しのテスト
-    e2e = [n for n in names if texts[n] and (n in tests or n.endswith((".yml", ".yaml", "package.json"))) and re.search(r"playwright|cypress|puppeteer|selenium|webdriver|testcafe|detox|maestro", texts[n], re.I)]
-    put("D45", "pass" if e2e else "hit", f"画面を操作するテスト：{some(e2e, 3)}" if e2e else "Playwright など、画面を操作するテストが見つからない")
+    e2e = [n for n in names if texts[n] and (n in tests or re.search(r"UITests?/|androidTest/", n) or n.endswith((".yml", ".yaml", "package.json"))) and re.search(r"playwright|cypress|puppeteer|selenium|webdriver|testcafe|detox|maestro|XCUIApplication|espresso|integration_test|pytest-qt|qtbot", texts[n], re.I)]
+    put("D45", "pass" if e2e else "hit", f"画面を操作するテスト：{some(e2e, 3)}" if e2e else "画面を操作するテストが見つからない")
+
+    # D47 端末の権限（Apple の説明文のキー／Android の宣言と、使っている所の名前）
+    plist = [n for n in names if n.endswith("Info.plist") or Path(n).name in {"project.pbxproj", "app.json"}]
+    manifest = [n for n in names if n.endswith("AndroidManifest.xml") and "/build/" not in n]
+    api = {"カメラ": ("NSCameraUsageDescription", r"AVCaptureDevice|AVCaptureSession", "CAMERA", r"CameraX|camera2|ProcessCameraProvider|ACTION_IMAGE_CAPTURE|hardware\.Camera"),
+           "位置": ("NSLocationWhenInUseUsageDescription", r"CLLocationManager", "ACCESS_(?:FINE|COARSE)_LOCATION", r"FusedLocation|LocationManager"),
+           "マイク": ("NSMicrophoneUsageDescription", r"AVAudioRecorder|requestRecordPermission", "RECORD_AUDIO", r"MediaRecorder|AudioRecord|SpeechRecognizer"),
+           "連絡先": ("NSContactsUsageDescription", r"CNContactStore", "READ_CONTACTS", r"ContactsContract")}
+    swift = "\n".join(texts[n] for n in src if n.endswith((".swift", ".m")))
+    kotlin = "\n".join(texts[n] for n in src if n.endswith((".kt", ".java")))
+    perm = []
+    for label, (key, used, decl, use2) in api.items():
+        pt = "\n".join(texts[n] for n in plist)
+        said_why = re.search(key + r"\W*(?:</key>\s*<string>([^<]*)|[\"']?\s*[:=]\s*[\"']([^\"']*))", pt)
+        why = (said_why.group(1) or said_why.group(2) or "").strip() if said_why else None
+        if swift and re.search(used, swift) and why is None:
+            perm.append(f"{label}：使っているのに {key} の説明がない")
+        elif why is not None and (len(why) < 8 or re.search(r"TODO|test|テスト|仮", why, re.I)):
+            perm.append(f"{label}：理由の説明が短すぎる、または仮のまま（「{why}」）")
+        if re.search(decl, "\n".join(texts[n] for n in manifest)) and not re.search(use2, kotlin):
+            perm.append(f"{label}：AndroidManifest で求めているが、使う所が見つからない")
+    if plist or manifest:
+        put("D47", "hit" if perm else "pass", some(perm) if perm else "カメラ・位置・マイク・連絡先について、説明と使う所の食い違いは見つからない", perm)
+    else:
+        put("D47", "unchecked", "Info.plist も AndroidManifest.xml も見つからない")
+
+    # D49・D50 デスクトップの配り方
+    pack = [n for n in names if re.search(r"(^|/)(electron-builder\.[^/]+|forge\.config\.[^/]+|tauri\.conf\.json|[^/]+\.spec|[^/]+\.iss|[^/]+\.wxs|Package\.appxmanifest)$", n)]
+    pack += [n for n, p in pkgs.items() if re.search(r"electron-builder|electron-forge", json.dumps(p))]
+    setup = "\n".join(texts[n] for n in names if texts[n] and (n in pack or n.endswith((".yml", ".yaml", ".sh", ".ps1", ".bat", ".toml", "package.json"))))
+    help_text = "\n".join(texts[n] for n in names if n.endswith(".md"))
+    if not pack:
+        put("D49", "unchecked", "配るための設定（electron-builder・Tauri・PyInstaller など）が見つからない。配り方を聞く")
+    elif re.search(r"signtool|codesign|notariz|notarytool|artifact-signing|trusted-signing|azureSignOptions|CSC_LINK|certificate(?:SubjectName|Thumbprint|File)|signingIdentity|SignTool\s*=", setup, re.I):
+        put("D49", "pass", "署名の設定がある")
+    elif re.search(r"SmartScreen|Gatekeeper|発行元|開発元を(確認|検証)|PC が保護|unidentified developer", help_text, re.I):
+        put("D49", "pass", "署名の設定はないが、警告と開き方の説明がある")
+    else:
+        put("D49", "hit", f"{some(pack, 3)} で配る形を作っているが、署名の設定も、警告の説明も見つからない")
+    upd = [n for n in names if texts[n] and not n.endswith(".md") and re.search(r"autoUpdater|electron-updater|update-electron-app|plugin-updater|SUFeedURL|SPUUpdater|Squirrel|releases/latest|\.appinstaller", texts[n])]
+    upd += [n for n in names if re.search(r"(^|/)winget/|\.installer\.yaml$|(^|/)Casks/", n)]
+    put("D50", *(("pass", f"更新を知らせる、または届ける仕組みらしいもの：{some(upd, 3)}") if upd else ("hit", "新しい版を知らせる処理も、更新を任せる先も見つからない") if pack else ("unchecked", "配り方の設定が見つからないので、更新の届け方を聞く")))
 
     # D27 重い素材
     web = any(n.endswith(".html") for n in names)
@@ -396,7 +439,7 @@ def scan(root: Path, logic_globs: list[str], audit: bool, today: dt.date | None 
 
     # D4・D5 脆弱性
     for c in ("D4", "D5"):
-        put(c, "unchecked", "--audit を付けて調べる" if not audit else "調べられる部品一覧がない、または問い合わせに失敗した")
+        put(c, "unchecked", "使っている部品の一覧を、公式の脆弱性情報と見比べる" if not (pkgs or reqs) else "--audit を付けて調べる" if not audit else "調べられる部品一覧がない、または問い合わせに失敗した")
     if audit:
         run_audit(root, names, put)
 
