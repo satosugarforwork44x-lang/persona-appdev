@@ -11,7 +11,7 @@
 | やること | 中身 |
 |---|---|
 | 性格を聞く | 16問の質問で、対象の判定と座る人を決める |
-| 測る | 技術選び、画面の土台、導線、見た目と名前、サーバー側、テスト、公開、保守、権利と安全の9段階。読むだけで、コードは実行しない |
+| 測る | 技術選び、画面の土台、導線、見た目と名前、サーバー側、テスト、公開、保守、権利と安全の9段階。読むだけで、アプリのコードは実行しない |
 | わざと壊す | 写しの計算を間違えさせ、テストが気づくかを調べる |
 | 順番をつける | 52種類の人物像の重みで、判定 D1〜D65 を並べる |
 | 正直に報告する | 短い報告と詳しい報告に分け、未確認、合格が示していないこと、代わりに決めたことを出す |
@@ -24,19 +24,42 @@
 | 作りかけ | 今直さないと高くつくものだけ見る | `REVIEW.md`（絞った版） |
 | 完成・公開ずみ | 測って、直す順番を出す | `REVIEW.md` と詳細 |
 
-## 使い方
-
-Claude のスキルとして使うのが基本です（入口は `SKILL.md`）。スクリプトだけでも動きます（Python 3.11 以上、追加の部品なし）。
+## Claude に入れる
 
 ```bash
-python3 scripts/plan.py --template -o idea.json                     # 構想：用紙を書き、次の行で点検
-python3 scripts/plan.py profile.json idea.json -o PLAN.md
-python3 scripts/review.py --questions                              # 質問を見て profile.json を書く
+git clone https://github.com/satosugarforwork44x-lang/persona-appdev
+cd persona-appdev
+python3 scripts/build_skill.py          # SKILL.md を点検し dist/persona-appdev.skill を作る
+```
+
+- **Claude（アプリ）**：`dist/persona-appdev.skill` をスキルとして追加します（組織でアップロードが許可されている場合）。中身は zip です。画面での操作は[公式の説明](https://support.claude.com/en/articles/12512180-use-skills-in-claude)を見てください。
+- **Claude Code**：zip を展開し、`persona-appdev/` フォルダを `~/.claude/skills/`（自分用）またはプロジェクトの `.claude/skills/` に置きます。
+
+## 頼み方の例
+
+- 「アプリの構想を整理して。先に決めることは？」
+- 「このリポジトリを公開前に点検して。直す順番も出して」
+- 「画面と導線と名前だけ見て。AI っぽい見た目も指摘して」
+
+最初に、だれが使うか、どの段階かなどを聞かれます。わからない質問は「わからない」で構いません。
+
+## スクリプトだけで使う
+
+Python 3.11 以上で動き、追加の部品は要りません。報告は日本語です。
+
+```bash
+# 構想（コードはまだ）
+python3 scripts/plan.py --template -o idea.json              # 用紙を書き出す
+python3 scripts/review.py --questions                        # 質問を見て profile.json を書く
+python3 scripts/plan.py profile.json idea.json -o PLAN.md    # 構想を点検する
+
+# 作りかけ・完成
+python3 scripts/scan_repo.py ../my-app -o scan.json --audit  # 測る（--audit は部品名を外部へ問い合わせる）
+python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json       # テストがあるとき。テストを実行する
+python3 scripts/review.py profile.json scan.json --mutate mutate.json -o REVIEW.md   # なければ --mutate を省く
 python3 scripts/review.py profile.json scan.json --only design -o DESIGN.md   # 画面・導線・見た目・名前だけ
-python3 scripts/scan_repo.py ../my-app -o scan.json --audit         # 測る（--audit は部品名を外部へ問い合わせる）
-python3 scripts/mutate_check.py ../my-app mutations.json -o mutate.json   # テストがあるとき
-python3 scripts/review.py profile.json scan.json --mutate mutate.json -o REVIEW.md
-bash examples/selftest.sh                                          # このスキルの自己テスト
+
+bash examples/selftest.sh                                    # このスキルの自己テスト
 ```
 
 ## 構成

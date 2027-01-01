@@ -18,7 +18,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
